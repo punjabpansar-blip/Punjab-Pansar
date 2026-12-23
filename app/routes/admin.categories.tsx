@@ -12,8 +12,8 @@ export function meta() {
 export default function AdminCategoriesRoute() {
   const { status, session } = useSession();
   const enabled = status === "authenticated";
-  const categories = useActionQuery<Category[]>("list-admin-categories", { operation: "list" }, { enabled });
-  const rename = useActionMutation<{ renamed: string; category: string; productsUpdated: number }, { operation: "rename"; currentName: string; newName: string }>("rename-admin-category");
+  const categories = useActionQuery<Category[]>("list-admin-categories", {}, { enabled });
+  const rename = useActionMutation<{ renamed: string; category: string; productsUpdated: number }, { currentName: string; newName: string }>("rename-admin-category");
   const [editing, setEditing] = useState<string | null>(null);
   const [name, setName] = useState("");
   const [notice, setNotice] = useState("");
@@ -23,7 +23,7 @@ export default function AdminCategoriesRoute() {
     if (!editing || name.trim().length < 2) return;
     setNotice("");
     try {
-      const result = await rename.mutateAsync({ operation: "rename", currentName: editing, newName: name.trim() });
+      const result = await rename.mutateAsync({ currentName: editing, newName: name.trim() });
       setNotice(`“${result.renamed}” renamed to “${result.category}”. ${result.productsUpdated} products updated.`);
       setEditing(null);
       setName("");
