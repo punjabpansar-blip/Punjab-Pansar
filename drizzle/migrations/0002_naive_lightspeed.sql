@@ -1,0 +1,2 @@
+ALTER TABLE "products" ADD COLUMN "description" text DEFAULT '' NOT NULL;--> statement-breakpoint
+INSERT INTO "products" ("id", "name", "category", "price", "original_price", "image", "badge", "description") VALUES ('prod-haritaki-powder-100', 'Haritaki Powder 100gm', 'Herbs & Seeds', 650, 850, 'https://images.pexels.com/photos/15760105/pexels-photo-15760105.jpeg', 'Popular', 'Finely milled haritaki fruit powder, packed for convenient everyday use. Please follow the directions on the product packaging.');

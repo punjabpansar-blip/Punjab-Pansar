@@ -1,0 +1,69 @@
+import { useState } from "react";
+import { Link, useParams } from "react-router";
+import { appPath } from "@agent-native/core/client/api-path";
+import { useActionMutation, useActionQuery, useSession } from "@agent-native/core/client/hooks";
+import { IconArrowLeft, IconArrowRight, IconCheck, IconChevronDown, IconLeaf, IconMinus, IconPlus, IconShieldCheck, IconShoppingBag, IconTruckDelivery } from "@tabler/icons-react";
+
+const money = (value: number) => `Rs. ${value.toLocaleString("en-PK")}`;
+const shopCategory = (category: string) => category === "Berries" ? "Dried Berries" : category === "Herbs & Seeds" ? "Herbs" : category === "Herbal Tea" ? "Herbal" : category === "Wellness" ? "Supplements" : category;
+const categoryImage: Record<string, string> = {
+  Honey: "https://images.pexels.com/photos/9228574/pexels-photo-9228574.jpeg",
+  Berries: "https://images.pexels.com/photos/38802747/pexels-photo-38802747.jpeg",
+  "Dry Fruits": "https://images.pexels.com/photos/38802747/pexels-photo-38802747.jpeg",
+  Oils: "https://images.pexels.com/photos/7020055/pexels-photo-7020055.jpeg",
+  Wellness: "https://images.pexels.com/photos/7020055/pexels-photo-7020055.jpeg",
+  "Herbs & Seeds": "https://images.pexels.com/photos/15760105/pexels-photo-15760105.jpeg",
+};
+
+export function meta() {
+  return [
+    { title: "Natural Product | Punjab Pansar" },
+    { name: "description", content: "Shop natural wellness products at Punjab Pansar." },
+  ];
+}
+
+export default function ProductDetailRoute() {
+  const { productId = "" } = useParams();
+  const [quantity, setQuantity] = useState(1);
+  const [notice, setNotice] = useState("");
+  const { status } = useSession();
+  const isAuthenticated = status === "authenticated";
+  const productQuery = useActionQuery("get-product", { id: productId }, { enabled: Boolean(productId) });
+  const productsQuery = useActionQuery("list-products", {});
+  const addToCart = useActionMutation("create-cart-item", {
+    onSuccess: () => setNotice("Added to your cart."),
+    onError: (error) => setNotice(error.message),
+  });
+  const product = productQuery.data;
+  const image = product ? (product.image.startsWith("/") ? categoryImage[product.category] : product.image) : "";
+  const related = (productsQuery.data ?? []).filter((item) => item.id !== productId).slice(0, 4);
+  const requestSignIn = () => window.location.assign(appPath("/sign-in"));
+
+  return <div className="detail-page">
+    <div className="detail-promo"><span>PURE • NATURAL • TRUSTED</span><strong>Free shipping on orders over Rs. 2,000</strong></div>
+    <header className="detail-header"><Link to="/" className="detail-brand" aria-label="Punjab Pansar home"><span className="detail-brand-mark"><IconLeaf size={23}/></span><span><b>PUNJAB</b><strong>PANSAR</strong><small>THE NATURAL STORE</small></span></Link><Link to="/" className="detail-back"><IconArrowLeft size={16}/> BACK TO SHOP</Link><Link to="/" state={{ openCart: true }} className="detail-cart" aria-label="Open cart"><IconShoppingBag size={22}/><span>Cart</span></Link></header>
+    <main>
+      <div className="detail-breadcrumb"><Link to="/">Home</Link><span>/</span><Link to="/">Shop</Link><span>/</span><span>{product?.name ?? "Product"}</span></div>
+      {productQuery.isLoading ? <div className="detail-loading"><div/><div><i/><i/><i/></div></div> : productQuery.isError || !product ? <div className="detail-not-found"><IconLeaf size={34}/><h1>Product not found</h1><p>This product may have been moved or is no longer available.</p><Link to="/">RETURN TO SHOP <IconArrowRight size={16}/></Link></div> : <>
+        <section className="detail-main">
+          <div className="detail-gallery"><div className="detail-main-image"><img src={image} alt={product.name}/>{product.badge && <span className="detail-image-badge">{product.badge}</span>}<button className="detail-zoom" aria-label="Product image">+</button></div><div className="detail-thumbnails"><button className="active" aria-label="View product image"><img src={image} alt=""/></button></div><span className="gallery-note">PRODUCT IMAGE FOR ILLUSTRATION</span></div>
+          <section className="detail-buy"><div className="detail-category">{product.category.toUpperCase()} <span>•</span> PUNJAB PANSAR</div><h1>{product.name}</h1><p className="detail-subtitle">Carefully selected natural goodness for your everyday.</p><div className="detail-price"><strong>{money(product.price)}</strong>{product.originalPrice && <del>{money(product.originalPrice)}</del>}{product.originalPrice && <span>SALE</span>}</div><p className="detail-tax">Inclusive of all taxes</p><div className="detail-stock"><span/><b>In stock</b><span className="detail-stock-note">Ready to dispatch</span></div>
+            <div className="detail-quantity-row"><span>Quantity</span><div className="detail-quantity"><button onClick={() => setQuantity(Math.max(1, quantity - 1))} aria-label="Decrease quantity"><IconMinus size={15}/></button><span>{quantity}</span><button onClick={() => setQuantity(Math.min(99, quantity + 1))} aria-label="Increase quantity"><IconPlus size={15}/></button></div></div>
+            <button className="detail-add" onClick={() => isAuthenticated ? addToCart.mutate({ productId: product.id, quantity }) : requestSignIn()} disabled={addToCart.isPending}>{addToCart.isPending ? "ADDING TO CART…" : "ADD TO CART"}<IconShoppingBag size={18}/></button><a className="detail-whatsapp" href="https://wa.me/923008720060" target="_blank" rel="noreferrer">ORDER ON WHATSAPP</a>
+            <div className="detail-assurance"><div><IconTruckDelivery/><span><b>Nationwide delivery</b><small>Across Pakistan</small></span></div><div><IconShieldCheck/><span><b>Cash on delivery</b><small>Pay when it arrives</small></span></div></div>
+            <div className="detail-sku"><span>SKU</span><b>{product.id.toUpperCase()}</b></div><div className="detail-categories"><span>Category</span><Link to={`/?category=${encodeURIComponent(shopCategory(product.category))}`}>{product.category}</Link></div>
+          </section>
+        </section>
+        <nav className="detail-tabs"><a href="#description">DESCRIPTION</a><a href="#product-info">PRODUCT INFORMATION</a><a href="#reviews">REVIEWS</a></nav>
+        <section id="description" className="detail-description"><div className="detail-section-label">PUNJAB PANSAR · PRODUCT DETAILS</div><h2>About this product</h2><p>{product.description || `Explore ${product.name}, selected for the Punjab Pansar natural products collection. See the product packaging for usage and storage information.`}</p><div className="detail-feature-list"><div><IconCheck/><span><b>Thoughtfully selected</b><small>Chosen for our natural products range</small></span></div><div><IconCheck/><span><b>Clearly packed</b><small>Product details are shown on the packaging</small></span></div><div><IconCheck/><span><b>Nationwide delivery</b><small>Available for delivery across Pakistan</small></span></div></div></section>
+        <section className="detail-quality"><div><span className="detail-section-label">WHAT MATTERS TO US</span><h2>Good ingredients.<br/><em>Clear information.</em></h2><p>We keep product details straightforward, with the pack size and price clearly shown before you order.</p></div><div className="quality-table"><div className="quality-table-head"><b>YOUR SHOPPING CHECKLIST</b><b>PUNJAB PANSAR</b></div><div><span>Product details shown</span><IconCheck/></div><div><span>Price displayed before checkout</span><IconCheck/></div><div><span>Cash on delivery available</span><IconCheck/></div><div><span>Delivery across Pakistan</span><IconCheck/></div></div></section>
+        <section id="product-info" className="detail-info"><div><span className="detail-section-label">AT A GLANCE</span><h2>Product information</h2></div><dl><div><dt>Product</dt><dd>{product.name}</dd></div><div><dt>Category</dt><dd>{product.category}</dd></div><div><dt>Pack size</dt><dd>{product.name.match(/\d+\s?(?:gm|g|ml)/i)?.[0] ?? "See packaging"}</dd></div><div><dt>Storage</dt><dd>Store as advised on the product packaging</dd></div></dl></section>
+        <section id="reviews" className="detail-reviews"><span className="detail-section-label">SHOPPER FEEDBACK</span><h2>Customer reviews</h2><div className="reviews-empty"><div className="review-score">—<small>NO REVIEWS YET</small></div><div><b>Be the first to review this product</b><p>Verified customer reviews will appear here.</p></div></div></section>
+        <section className="detail-faq"><div className="detail-section-label">NEED TO KNOW</div><h2>Frequently asked questions</h2><details><summary>How do I place an order?<IconChevronDown size={17}/></summary><p>Select your quantity, add the product to your cart, and complete checkout with your delivery details.</p></details><details><summary>Do you deliver across Pakistan?<IconChevronDown size={17}/></summary><p>Yes, nationwide delivery is available. Delivery details are confirmed after your order is placed.</p></details><details><summary>Can I pay when my order arrives?<IconChevronDown size={17}/></summary><p>Cash on delivery is available for orders placed through the store.</p></details><details><summary>How should I use or store this product?<IconChevronDown size={17}/></summary><p>Please follow the directions and storage guidance printed on the product packaging.</p></details></section>
+        <section className="detail-related"><div className="detail-section-label">MORE FROM THE COLLECTION</div><div className="detail-related-heading"><h2>You may also like</h2><Link to="/">VIEW ALL PRODUCTS <IconArrowRight size={16}/></Link></div><div className="detail-related-grid">{related.map((item) => <Link className="related-card" key={item.id} to={`/products/${item.id}`}><div><img src={item.image.startsWith("/") ? categoryImage[item.category] : item.image} alt={item.name}/>{item.badge && <span>{item.badge}</span>}</div><small>{item.category}</small><b>{item.name}</b><strong>{money(item.price)}</strong></Link>)}</div></section>
+      </>}
+    </main>
+    <footer className="detail-footer"><div><Link to="/" className="detail-footer-brand"><IconLeaf/> PUNJAB PANSAR</Link><p>Natural goodness, carefully selected for your everyday.</p></div><div><b>SHOP</b><Link to="/">All products</Link><Link to="/?category=Herbs">Herbs</Link><Link to="/?category=Honey">Honey</Link><Link to="/?category=Oils">Oils</Link></div><div><b>WE'RE HERE TO HELP</b><p>Questions about your order?</p><a href="https://wa.me/923008720060" target="_blank" rel="noreferrer">Chat on WhatsApp ↗</a></div></footer>
+    {notice && <div className="detail-notice" role="status">{notice}<Link to="/" state={{ openCart: true }}>VIEW CART</Link><button onClick={() => setNotice("")} aria-label="Dismiss">×</button></div>}
+  </div>;
+}
