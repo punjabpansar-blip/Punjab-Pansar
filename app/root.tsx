@@ -6,6 +6,7 @@ import { getThemeInitScript } from "@agent-native/core/client/ui";
 import { ClientOnly } from "@agent-native/toolkit/app/shared";
 import { AppProviders } from "@agent-native/toolkit/app/providers";
 import { useQueryClient } from "@tanstack/react-query";
+import { Analytics } from "@vercel/analytics/react";
 import { useState } from "react";
 import { Links, Meta, Outlet, Scripts, ScrollRestoration, useLocation } from "react-router";
 import type { LinksFunction } from "react-router";
@@ -62,6 +63,7 @@ export function Layout({ children }: { children: React.ReactNode }) {
         {children}
         <ScrollRestoration />
         <Scripts />
+        <Analytics />
       </body>
     </html>
   );
