@@ -12,8 +12,8 @@ export function meta() {
 export default function AdminCategoriesRoute() {
   const { status, session } = useSession();
   const enabled = status === "authenticated";
-  const categories = useActionQuery<Category[]>("manage-admin-categories", { operation: "list" }, { enabled });
-  const rename = useActionMutation<{ renamed: string; category: string; productsUpdated: number }, { operation: "rename"; currentName: string; newName: string }>("manage-admin-categories");
+  const categories = useActionQuery<Category[]>("list-admin-categories", { operation: "list" }, { enabled });
+  const rename = useActionMutation<{ renamed: string; category: string; productsUpdated: number }, { operation: "rename"; currentName: string; newName: string }>("rename-admin-category");
   const [editing, setEditing] = useState<string | null>(null);
   const [name, setName] = useState("");
   const [notice, setNotice] = useState("");
