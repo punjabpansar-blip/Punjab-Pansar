@@ -5,20 +5,20 @@ import { IconArrowLeft, IconLeaf, IconShoppingBag } from "@tabler/icons-react";
 
 const slugify = (value: string) => value.toLowerCase().replace(/&/g, "and").replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
 const categoryImages: Record<string, string> = {
-  "Herbs & Seeds": "https://images.pexels.com/photos/6694193/pexels-photo-6694193.jpeg",
+  "Herbs & Seeds": "https://cdn-falhf.nitrocdn.com/upigBmgbyhfhVpKiYfgsYNLJhnBxytme/assets/images/optimized/rev-6433ec5/richmondnaturalmed.com/wp-content/uploads/2014/02/Fotolia_40138917_M.jpg",
   Berries: "https://images.pexels.com/photos/38802747/pexels-photo-38802747.jpeg",
   "Herbal Tea": "https://images.pexels.com/photos/28513379/pexels-photo-28513379.jpeg",
-  Wellness: "https://images.pexels.com/photos/3683074/pexels-photo-3683074.jpeg",
+  Wellness: "https://cdn.myikas.com/images/3ce34d9f-30a7-4269-a7bf-b0488b40e5f9/251cc660-854d-425c-8902-fb77dbbda5f3/image_1080.jpg",
   Seeds: "https://images.pexels.com/photos/4110251/pexels-photo-4110251.jpeg",
   Honey: "https://images.pexels.com/photos/9228574/pexels-photo-9228574.jpeg",
   Oils: "https://herbalstems.co.uk/cdn/shop/files/BlackSeeds.jpg?v=1783100390&width=1000",
-  Herbs: "https://images.pexels.com/photos/6694193/pexels-photo-6694193.jpeg",
+  Herbs: "https://cdn-falhf.nitrocdn.com/upigBmgbyhfhVpKiYfgsYNLJhnBxytme/assets/images/optimized/rev-6433ec5/richmondnaturalmed.com/wp-content/uploads/2014/02/Fotolia_40138917_M.jpg",
   "Dried Berries": "https://images.pexels.com/photos/38802747/pexels-photo-38802747.jpeg",
-  Dates: "https://images.pexels.com/photos/5945755/pexels-photo-5945755.jpeg",
+  Dates: "https://images.pexels.com/photos/6200512/pexels-photo-6200512.jpeg",
   Herbal: "https://images.pexels.com/photos/28513379/pexels-photo-28513379.jpeg",
-  Supplements: "https://images.pexels.com/photos/3683074/pexels-photo-3683074.jpeg",
-  Capsules: "https://images.pexels.com/photos/3683074/pexels-photo-3683074.jpeg",
-  "Hair Care": "https://images.pexels.com/photos/3738349/pexels-photo-3738349.jpeg",
+  Supplements: "https://cdn.myikas.com/images/3ce34d9f-30a7-4269-a7bf-b0488b40e5f9/251cc660-854d-425c-8902-fb77dbbda5f3/image_1080.jpg",
+  Capsules: "https://cdn.myikas.com/images/3ce34d9f-30a7-4269-a7bf-b0488b40e5f9/251cc660-854d-425c-8902-fb77dbbda5f3/image_1080.jpg",
+  "Hair Care": "https://www.aarogyanutrimix.in/cdn/shop/collections/Hair_Care_Combo_New_AI.png?v=1756196398",
   "Dry Fruits": "https://images.pexels.com/photos/5945755/pexels-photo-5945755.jpeg",
 };
 const matchesCategory = (product: { category: string; name: string; badge?: string | null }, selected: string) => {
