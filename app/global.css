@@ -619,3 +619,29 @@ footer { background:#24392a; color:#d3ded0; padding:60px 5% 0; }.footer-grid { m
 .detail-bundle-tag{align-self:stretch;min-height:20px;margin:-15px -12px 4px;padding:4px 5px;border-radius:9px 9px 0 0;background:#e7efe7;color:#315b3d;text-align:center;font-size:9px;font-weight:900;letter-spacing:.05em}
 .detail-bundle-card:nth-child(2) .detail-bundle-tag,.detail-bundle-card:nth-child(3) .detail-bundle-tag{background:#285b3b;color:#fff}
 @media(max-width:520px){.detail-bundle-offers{padding:13px}.detail-bundle-grid{gap:7px}.detail-bundle-card{padding:12px 8px 10px}.detail-bundle-tag{margin:-12px -8px 4px;font-size:8px}.detail-bundle-card>b{font-size:15px}.detail-bundle-card>strong{font-size:13px}.detail-bundle-card>em{font-size:11px}}
+
+
+/* Product detail purchase flow, delivery promise, trust and payment badges */
+.detail-stock-alert{margin:14px 0 9px;padding:10px 12px;border:1px solid #f3d8d8;border-radius:7px;background:#fff8f8;color:#a52c2c;font-size:12px}
+.detail-stock-alert b{display:block;font-weight:750}
+.detail-stock-meter{height:5px;margin-top:9px;overflow:hidden;border-radius:10px;background:#f1dddd}
+.detail-stock-meter span{display:block;width:72%;height:100%;border-radius:10px;background:#d83a3a}
+.detail-delivery-unlocked{margin:9px 0;padding:11px 13px;border:1px solid #d9ead9;border-radius:7px;background:#f3fbf2;color:#27633b;font-size:12px}
+.detail-delivery-unlocked strong{font-weight:850}
+.detail-live-total{display:flex;align-items:center;justify-content:space-between;margin:9px 0 14px;padding:13px 14px;border-radius:7px;background:#eaf6e9;color:#205b32;font-size:14px;font-weight:750}
+.detail-live-total strong{font-size:19px}
+.detail-quantity-row{margin:15px 0}
+.detail-buy-now{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:5px;min-height:58px;margin-top:11px;border:1px solid #28563a;border-radius:5px;background:#fff;color:#28563a;text-decoration:none}
+.detail-buy-now span{font-size:13px;font-weight:850;letter-spacing:.09em}
+.detail-buy-now small{font-size:10px;color:#667768}
+.detail-whatsapp{display:flex;align-items:center;justify-content:center;min-height:48px;margin-top:10px;border-radius:5px;background:#16864b;color:#fff;text-decoration:none;font-size:11px;font-weight:800;letter-spacing:.06em}
+.detail-parcel-check{width:100%;min-height:43px;margin-top:12px;padding:10px;border:1px solid #e7d7a9;border-radius:5px;background:#fffaf0;color:#765a1e;font-size:11px;font-weight:750}
+.detail-trust-icons{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin:14px 0;padding:14px 8px;border:1px solid #edf0e9;border-radius:6px;background:#fbfcf9}
+.detail-trust-icons>div{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;text-align:center}
+.detail-trust-icons span{font-size:21px;line-height:1}
+.detail-trust-icons b{font-size:9px;line-height:1.4;color:#4b5d4a}
+.detail-payment-methods{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px;margin:12px 0}
+.detail-payment-methods span{display:flex;align-items:center;justify-content:center;min-height:38px;padding:7px;border:1px solid #dfe7dc;border-radius:5px;background:#f8faf6;color:#405b3d;text-align:center;font-size:10px;font-weight:700}
+.detail-write-review{width:100%;min-height:43px;margin-top:6px;border:1px solid #315a3d;border-radius:5px;background:#fff;color:#315a3d;font-size:10px;font-weight:800;letter-spacing:.08em}
+.detail-cart-inline-notice{margin:8px 0;color:#315a3d;font-size:11px}
+@media(max-width:520px){.detail-trust-icons{gap:5px;padding:12px 4px}.detail-trust-icons b{font-size:8px}.detail-payment-methods span{font-size:9px;padding:6px 4px}}
