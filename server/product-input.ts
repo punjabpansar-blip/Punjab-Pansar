@@ -28,5 +28,5 @@ export const productInputSchema = z.object({
     .max(2048)
     .refine((value) => ["http:", "https:"].includes(new URL(value).protocol)),
   badge: z.string().trim().max(40).nullable(),
-  description: z.string().trim().max(2000),
+  description: z.string().trim().max(16000),
 });
