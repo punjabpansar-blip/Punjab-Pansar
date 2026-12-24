@@ -466,3 +466,17 @@ footer { background:#24392a; color:#d3ded0; padding:60px 5% 0; }.footer-grid { m
 @media(max-width:900px) { .category-page-grid { grid-template-columns:repeat(3,minmax(0,1fr)); gap:16px; } .category-marquee .category-card { flex-basis:250px; } }
 @media(max-width:600px) { .category-page { padding:16px 14px 30px; } .category-page-heading { padding:34px 8px 24px; } .category-page-grid { grid-template-columns:repeat(2,minmax(0,1fr)); gap:12px; } .category-product-card>div { padding:11px 10px 14px; } .category-product-card h2 { font-size:13px; } .category-marquee-track { gap:12px; animation-duration:42s; } .category-marquee .category-card { flex-basis:220px; } }
 @media(prefers-reduced-motion:reduce) { .category-marquee-track { animation:none; } }
+
+
+/* Homepage category carousel: square photography and the reference layout. */
+.categories-section .section-top { justify-content:center; flex-direction:column; align-items:center; gap:7px; text-align:center; }
+.categories-section .section-top .text-link { display:none; }
+.categories-section .section-top>div { text-align:center; }
+.category-marquee .category-card { flex-basis:clamp(250px,23vw,320px); }
+.category-marquee .category-card img { aspect-ratio:1 / 1; object-fit:cover; }
+.category-marquee .category-card .category-text { min-height:76px; justify-content:center; }
+@media(max-width:760px) {
+  .categories-section .section-top { padding-inline:8px; }
+  .category-marquee .category-card { flex-basis:230px; }
+  .category-marquee .category-card img { aspect-ratio:1 / 1; }
+}
