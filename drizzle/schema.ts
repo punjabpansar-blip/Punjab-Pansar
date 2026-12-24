@@ -30,7 +30,8 @@ export const cartItems = pgTable(
   "cart_items",
   {
     id: text("id").primaryKey(),
-    ownerEmail: text("owner_email").notNull(),
+    ownerEmail: text("owner_email"),
+    city: text("city").notNull().default(""),
     productId: text("product_id")
       .notNull()
       .references(() => products.id, { onDelete: "cascade" }),
@@ -78,4 +79,23 @@ export const orderItems = pgTable(
     quantity: integer("quantity").notNull(),
   },
   (t) => [index("order_items_order_idx").on(t.orderId)],
+);
+
+
+// Customer product reviews. Public submissions are pending until approved by a store admin.
+export const productReviews = pgTable(
+  "product_reviews",
+  {
+    id: text("id").primaryKey(),
+    productId: text("product_id").notNull().references(() => products.id, { onDelete: "cascade" }),
+    customerName: text("customer_name").notNull(),
+    rating: integer("rating").notNull(),
+    review: text("review").notNull(),
+    status: text("status").notNull().default("pending"),
+    createdAt: text("created_at").notNull().default(sql`now()`),
+  },
+  (t) => [
+    index("product_reviews_product_status_idx").on(t.productId, t.status),
+    index("product_reviews_status_created_idx").on(t.status, t.createdAt),
+  ],
 );
