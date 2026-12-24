@@ -16,7 +16,8 @@ function readProductContent(raw: string): ProductContent {
       benefits: Array.isArray(value.benefits) ? value.benefits : [],
       howToUse: String(value.howToUse ?? ""), ingredients: String(value.ingredients ?? ""),
       storage: String(value.storage ?? ""), precautions: String(value.precautions ?? ""),
-      faq: Array.isArray(value.faq) ? value.faq : [],\n      bundleOffers: { enabled: Boolean(value.bundleOffers?.enabled), prices: { 1: value.bundleOffers?.prices?.[1] == null ? null : Number(value.bundleOffers.prices[1]), 2: value.bundleOffers?.prices?.[2] == null ? null : Number(value.bundleOffers.prices[2]), 3: value.bundleOffers?.prices?.[3] == null ? null : Number(value.bundleOffers.prices[3]) } },
+      faq: Array.isArray(value.faq) ? value.faq : [],
+      bundleOffers: { enabled: Boolean(value.bundleOffers?.enabled), prices: { 1: value.bundleOffers?.prices?.[1] == null ? null : Number(value.bundleOffers.prices[1]), 2: value.bundleOffers?.prices?.[2] == null ? null : Number(value.bundleOffers.prices[2]), 3: value.bundleOffers?.prices?.[3] == null ? null : Number(value.bundleOffers.prices[3]) } },
     };
   } catch {}
   return { description: raw, subtitle: "", highlights: [], benefits: [], howToUse: "", ingredients: "", storage: "", precautions: "", faq: [], bundleOffers: { enabled: false, prices: { 1: null, 2: null, 3: null } } };
@@ -40,7 +41,8 @@ export function meta() {
 
 export default function ProductDetailRoute() {
   const { productId = "" } = useParams();
-  const [quantity, setQuantity] = useState(1);\n  const [selectedBundle, setSelectedBundle] = useState(1);
+  const [quantity, setQuantity] = useState(1);
+  const [selectedBundle, setSelectedBundle] = useState(1);
   const [notice, setNotice] = useState("");
   const [orderDetails, setOrderDetails] = useState({ name: "", phone: "", city: "", address: "" });
   const [reviewDraft, setReviewDraft] = useState({ name: "", rating: "5", review: "" });
@@ -66,7 +68,12 @@ export default function ProductDetailRoute() {
   const image = product ? (product.image.startsWith("/") ? (categoryImage[product.category] ?? categoryImage["Herbs & Seeds"]) : product.image) : "";
   const related = (productsQuery.data ?? []).filter((item) => item.id !== productId).slice(0, 4);
   const content = product ? readProductContent(product.description ?? "") : null;
-  const bundleEnabled = Boolean(content?.bundleOffers.enabled);\n  const bundleBaseTotal = (count: number) => (product?.price ?? 0) * count;\n  const bundleFinalTotal = (count: number) => content?.bundleOffers.prices[count] ?? bundleBaseTotal(count);\n  const bundleDiscount = (count: number) => bundleBaseTotal(count) > 0 ? Math.max(0, Math.round((1 - bundleFinalTotal(count) / bundleBaseTotal(count)) * 100)) : 0;\n  const selectedTotal = bundleEnabled ? bundleFinalTotal(selectedBundle) : (product?.price ?? 0) * quantity;\n  const faq = content?.faq.length ? content.faq : [{ question: "How do I place an order?", answer: "Select your quantity, add the product to your cart, and complete checkout with your delivery details." }, { question: "Do you deliver across Pakistan?", answer: "Nationwide delivery is available." }, { question: "Can I pay when my order arrives?", answer: "Cash on delivery is available." }];
+  const bundleEnabled = Boolean(content?.bundleOffers.enabled);
+  const bundleBaseTotal = (count: number) => (product?.price ?? 0) * count;
+  const bundleFinalTotal = (count: number) => content?.bundleOffers.prices[count] ?? bundleBaseTotal(count);
+  const bundleDiscount = (count: number) => bundleBaseTotal(count) > 0 ? Math.max(0, Math.round((1 - bundleFinalTotal(count) / bundleBaseTotal(count)) * 100)) : 0;
+  const selectedTotal = bundleEnabled ? bundleFinalTotal(selectedBundle) : (product?.price ?? 0) * quantity;
+  const faq = content?.faq.length ? content.faq : [{ question: "How do I place an order?", answer: "Select your quantity, add the product to your cart, and complete checkout with your delivery details." }, { question: "Do you deliver across Pakistan?", answer: "Nationwide delivery is available." }, { question: "Can I pay when my order arrives?", answer: "Cash on delivery is available." }];
   const requestSignIn = () => window.location.assign(appPath("/sign-in"));
   const sendCodOrder = async (event: FormEvent<HTMLFormElement>) => { event.preventDefault(); if (!product) return; setOrderNotice(""); try { await createCodOrder.mutateAsync({ productId: product.id, quantity, customerName: orderDetails.name, phone: orderDetails.phone, city: orderDetails.city, address: orderDetails.address }); } catch (error) { setOrderNotice(error instanceof Error ? error.message : "Your order could not be placed. Please try again."); } };
   const sendReview = async (event: FormEvent<HTMLFormElement>) => { event.preventDefault(); if (!product) return; setNotice(""); try { await createReview.mutateAsync({ productId: product.id, customerName: reviewDraft.name, rating: Number(reviewDraft.rating), review: reviewDraft.review }); } catch (error) { setNotice(error instanceof Error ? error.message : "Your review could not be submitted."); } };
