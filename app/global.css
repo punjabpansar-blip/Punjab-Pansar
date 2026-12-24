@@ -579,3 +579,24 @@ footer { background:#24392a; color:#d3ded0; padding:60px 5% 0; }.footer-grid { m
 .detail-reviews .detail-customer-form { margin-top:22px; }
 .detail-order-callout { display:none; }
 @media(max-width:760px) { .detail-cod-order { margin:0 -5.55%; padding:36px 5.55%; grid-template-columns:1fr; gap:18px; }.detail-cod-intro h2 { font-size:27px; }.detail-customer-form { padding:17px; }.detail-form-grid { grid-template-columns:1fr; gap:0; } }
+
+
+.detail-approved-review { padding:17px 0; border-bottom:1px solid #edf0ea; color:#52634f; }
+.detail-approved-review>b { margin-right:12px; font-size:11px; }
+.detail-approved-review>span { color:#b38a3d; letter-spacing:2px; font-size:12px; }
+.detail-approved-review p { margin:8px 0; color:#738071; font-size:11px; line-height:1.7; }
+.detail-approved-review small { color:#9aa395; font-size:9px; }
+.detail-form-notice { margin:12px 0 0; padding:12px; border:1px solid #dce9dc; background:#f3f8f1; color:#31543a; font-size:11px; line-height:1.6; }
+.admin-review-list { display:grid; gap:0; }
+.admin-review-row { padding:20px 0; border-bottom:1px solid #edf0ea; }
+.admin-review-top { display:flex; align-items:flex-start; justify-content:space-between; gap:12px; }
+.admin-review-top b,.admin-review-top small { display:block; }
+.admin-review-top b { color:#354735; font-size:13px; }
+.admin-review-top small { margin-top:5px; color:#8a9486; font-size:10px; }
+.admin-review-stars { margin-top:12px; color:#b58d45; letter-spacing:2px; }
+.admin-review-row>p { color:#667362; font-size:12px; line-height:1.7; white-space:pre-wrap; }
+.admin-review-actions { display:flex; flex-wrap:wrap; gap:8px; margin-top:12px; }
+.admin-review-actions button { min-height:34px; padding:8px 13px; border:1px solid #dfe6dc; color:#40543e; background:#f8faf6; font-size:10px; font-weight:650; }
+.admin-review-actions button:first-child { border-color:#285039; background:#285039; color:#fff; }
+.admin-review-actions button:disabled { opacity:.5; }
+@media(max-width:760px) { .admin-review-top { flex-direction:column; }.admin-review-actions button { flex:1; } }
