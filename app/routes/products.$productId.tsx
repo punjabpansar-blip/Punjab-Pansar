@@ -103,15 +103,15 @@ export default function ProductDetailRoute() {
             <button type="button" className="detail-write-review" onClick={() => document.getElementById("reviews")?.scrollIntoView({ behavior: "smooth", block: "start" })}>WRITE A REVIEW</button>
             <a className="detail-full-details-link" href="#description"><span>Full product details</span><IconArrowRight size={17}/></a>
             <details className="detail-shipping-returns"><summary><span>Shipping &amp; Returns</span><IconChevronDown size={17}/></summary><p>Delivered in 2–4 working days. Not satisfied? Return within 7 days for a full refund.</p></details>
+            <div className="detail-sku"><span>SKU</span><b>{product.id.toUpperCase()}</b></div><div className="detail-categories"><span>Category</span><Link to={`/?category=${encodeURIComponent(shopCategory(product.category))}`}>{product.category}</Link></div>
+          </section>
+        </section>
             <section className="detail-purchase-promise" aria-label="Shopping promises">
               <div><span>🛍️</span><b>{salesQuery.isLoading ? "…" : (salesQuery.data?.soldCount ?? 0).toLocaleString("en-PK")} Sold</b></div>
               <div><span>💵</span><b>Cash on Delivery</b></div>
               <div><span>🚚</span><b>Free Delivery above ₨2,500</b></div>
               <div><span>↩️</span><b>Money-Back Guarantee</b></div>
             </section>
-            <div className="detail-sku"><span>SKU</span><b>{product.id.toUpperCase()}</b></div><div className="detail-categories"><span>Category</span><Link to={`/?category=${encodeURIComponent(shopCategory(product.category))}`}>{product.category}</Link></div>
-          </section>
-        </section>
         <nav className="detail-tabs"><a href="#description">DESCRIPTION</a><a href="#product-info">PRODUCT INFORMATION</a><a href="#reviews">REVIEWS</a></nav>
         <section id="description" className="detail-description"><div className="detail-section-label">PUNJAB PANSAR · PRODUCT DETAILS</div><h2>About this product</h2><p>{content?.description || `Explore ${product.name}, selected for the Punjab Pansar natural products collection. See the product packaging for usage and storage information.`}</p>{content?.highlights.length ? <div className="detail-admin-highlights"><h3>Product Highlights</h3><ul>{content.highlights.map((item, index) => <li key={index}>{item}</li>)}</ul></div> : null}<div className="detail-feature-list"><div><IconCheck/><span><b>Thoughtfully selected</b><small>Chosen for our natural products range</small></span></div><div><IconCheck/><span><b>Clearly packed</b><small>Product details are shown on the packaging</small></span></div><div><IconCheck/><span><b>Nationwide delivery</b><small>Available for delivery across Pakistan</small></span></div></div></section>
         <section className="detail-quality"><div><span className="detail-section-label">WHAT MATTERS TO US</span><h2>Good ingredients.<br/><em>Clear information.</em></h2><p>We keep product details straightforward, with the pack size and price clearly shown before you order.</p></div><div className="quality-table"><div className="quality-table-head"><b>YOUR SHOPPING CHECKLIST</b><b>PUNJAB PANSAR</b></div><div><span>Product details shown</span><IconCheck/></div><div><span>Price displayed before checkout</span><IconCheck/></div><div><span>Cash on delivery available</span><IconCheck/></div><div><span>Delivery across Pakistan</span><IconCheck/></div></div></section>
