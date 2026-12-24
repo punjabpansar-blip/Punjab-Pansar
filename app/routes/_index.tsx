@@ -27,7 +27,7 @@ const navSubcategories: Partial<Record<string, string[]>> = {
 };
 const nav = ["Home", "Herbs", "Dried Berries", "Dates", "Supplements", "Seeds", "Herbal", "Honey", "Capsules", "Oils", "Dry Fruits", "Hair Care", "Deals", "Best Selling"];
 const categoryImages: Record<string, string> = {
-  "Herbs & Seeds": "https://images.pexels.com/photos/6694193/pexels-photo-6694193.jpeg",
+  "Herbs & Seeds": "https://img1.wsimg.com/isteam/getty/996238704",
   Berries: "https://images.pexels.com/photos/38802747/pexels-photo-38802747.jpeg",
   "Herbal Tea": "https://images.pexels.com/photos/28513379/pexels-photo-28513379.jpeg",
   Wellness: "https://images.pexels.com/photos/3683074/pexels-photo-3683074.jpeg",
@@ -40,7 +40,7 @@ const categoryImages: Record<string, string> = {
   Honey: "https://ecolbee.com/wp-content/uploads/2024/11/local-honey-9061428_1280.png",
   Capsules: "https://images.pexels.com/photos/3683074/pexels-photo-3683074.jpeg",
   Oils: "https://www.aromaterapimarket.com/Data/img/menu_item/8/tr_img_1_48.webp",
-  "Dry Fruits": "https://aldafoods.co/public/uploads/categories/4821768822975.png",
+  "Dry Fruits": "https://andhapansari.com/media/home_banners/Andha_Pansari_Dryfruits.png",
   "Hair Care": "https://images.pexels.com/photos/3738349/pexels-photo-3738349.jpeg",
   Brows: "https://images.pexels.com/photos/3738349/pexels-photo-3738349.jpeg",
 };
