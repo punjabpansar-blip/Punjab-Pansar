@@ -437,7 +437,7 @@ footer { background:#24392a; color:#d3ded0; padding:60px 5% 0; }.footer-grid { m
 .category-marquee .category-text { display:flex; flex-direction:column; align-items:center; gap:5px; padding:14px 8px 16px; text-align:center; }
 .category-marquee .category-text b { font-family:Georgia,serif; font-size:19px; font-weight:600; letter-spacing:.025em; text-transform:uppercase; }
 .category-marquee .category-text small { color:#71806c; font-size:12px; letter-spacing:.02em; }
-@keyframes category-marquee-right { from { transform:translateX(-50%); } to { transform:translateX(0); } }
+@keyframes category-marquee-right { from { transform:translateX(0); } to { transform:translateX(-50%); } }
 .category-page { min-height:100vh; background:#fbfcf9; color:#283327; padding:24px clamp(18px,5vw,76px) 40px; }
 .category-page-top { display:flex; align-items:center; justify-content:space-between; max-width:1440px; margin:0 auto; padding-bottom:24px; border-bottom:1px solid #e7ebdf; }
 .category-page-top a { display:flex; align-items:center; gap:8px; color:#536b48; text-decoration:none; font-size:14px; }
