@@ -51,7 +51,8 @@ export default function ProductDetailRoute() {
   });
   const product = productQuery.data;
   const image = product ? (product.image.startsWith("/") ? (categoryImage[product.category] ?? categoryImage["Herbs & Seeds"]) : product.image) : "";
-  const related = (productsQuery.data ?? []).filter((item) => item.id !== productId).slice(0, 4);\n  const content = product ? readProductContent(product.description ?? "") : null;\n  const faq = content?.faq.length ? content.faq : [{ question: "How do I place an order?", answer: "Select your quantity, add the product to your cart, and complete checkout with your delivery details." }, { question: "Do you deliver across Pakistan?", answer: "Nationwide delivery is available." }, { question: "Can I pay when my order arrives?", answer: "Cash on delivery is available." }];
+  const related = (productsQuery.data ?? []).filter((item) => item.id !== productId).slice(0, 4);
+  const content = product ? readProductContent(product.description ?? "") : null;\n  const faq = content?.faq.length ? content.faq : [{ question: "How do I place an order?", answer: "Select your quantity, add the product to your cart, and complete checkout with your delivery details." }, { question: "Do you deliver across Pakistan?", answer: "Nationwide delivery is available." }, { question: "Can I pay when my order arrives?", answer: "Cash on delivery is available." }];
   const requestSignIn = () => window.location.assign(appPath("/sign-in"));
 
   return <div className="detail-page">
