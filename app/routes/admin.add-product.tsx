@@ -1,7 +1,7 @@
 import { useActionMutation, useActionQuery, useSession } from "@agent-native/core/client/hooks";
 import { IconArrowLeft, IconEdit, IconPackage, IconPlus, IconSearch, IconTrash, IconUpload, IconX } from "@tabler/icons-react";
-import { useMemo, useState } from "react";
-import { useNavigate } from "react-router";
+import { useEffect, useMemo, useState } from "react";
+import { useNavigate, useSearchParams } from "react-router";
 import type { FormEvent } from "react";
 import { Link } from "react-router";
 
@@ -65,7 +65,7 @@ export function meta() {
 }
 
 export default function AdminRoute() {
-  const navigate = useNavigate();
+  const navigate = useNavigate();\n  const [searchParams] = useSearchParams();
   const { status, session } = useSession();
   const isAuthenticated = status === "authenticated";
   const productsQuery = useActionQuery<AdminProduct[]>("list-admin-products", {}, { enabled: isAuthenticated });
@@ -80,7 +80,7 @@ export default function AdminRoute() {
   const deleteProduct = useActionMutation<{ id: string }, { id: string }>("delete-product");
   const products = productsQuery.data ?? [];
   const visibleProducts = useMemo(() => products.filter((product) => `${product.name} ${product.category}`.toLowerCase().includes(search.toLowerCase())), [products, search]);
-  const busy = uploadImage.isPending || createProduct.isPending || updateProduct.isPending;
+  const busy = uploadImage.isPending || createProduct.isPending || updateProduct.isPending;\n  const editId = searchParams.get("edit");\n  useEffect(() => { if (!editId || !productsQuery.data) return; const product = productsQuery.data.find((item) => item.id === editId); if (!product) return; setEditingId(product.id); setImageUpload(null); setDraft({ name: product.name, category: product.category, price: String(product.price), originalPrice: product.originalPrice == null ? "" : String(product.originalPrice), image: product.image, badge: product.badge ?? "", ...readProductContent(product.description) }); }, [editId, productsQuery.data]);
 
   const resetDraft = () => {
     setDraft(emptyDraft);
