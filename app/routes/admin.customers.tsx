@@ -21,7 +21,7 @@ export default function AdminCustomersRoute() {
   return <main className="admin-page">
     <header className="admin-header">
       <Link to="/" className="admin-brand"><span className="admin-brand-mark"><IconPackage size={22}/></span><span><b>PUNJAB PANSAR</b><small>STORE ADMIN</small></span></Link>
-      <nav className="admin-nav"><Link to="/admin/dashboard">Overview</Link><Link to="/admin">Products</Link><Link to="/admin/categories">Categories</Link><Link to="/admin/orders">Orders</Link><Link to="/admin/customers" aria-current="page">Customers</Link></nav>
+      <nav className="admin-nav"><Link to="/admin/dashboard">Overview</Link><Link to="/admin">Products</Link><Link to="/admin/categories">Categories</Link><Link to="/admin/orders">Orders</Link><Link to="/admin/reviews">Reviews</Link><Link to="/admin/customers" aria-current="page">Customers</Link></nav>
       <Link to="/" className="admin-back"><IconArrowLeft size={16}/> Storefront</Link>
     </header>
     <div className="admin-main">
