@@ -57,7 +57,7 @@ const imageFor = (category: string) => {
   if (/seed/.test(value)) return "https://images.pexels.com/photos/4110251/pexels-photo-4110251.jpeg";
   return images.herbs;
 };
-const displayCategories = (products: Array<{ category: string }>) => [...new Set(products.map((product) => product.category).filter(Boolean))].sort((a, b) => a.localeCompare(b));
+const displayCategories = (products: Array<{ category: string }>) => [...new Set(products.map((product) => product.category).filter((name) => Boolean(name) && name !== "Herbs & Seeds"))].sort((a, b) => a.localeCompare(b));
 const matchesCategory = (product: { category: string; name: string; badge?: string | null }, selected: string) => {
   const name = product.name.toLowerCase();
   switch (selected) {
