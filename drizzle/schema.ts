@@ -49,7 +49,8 @@ export const orders = pgTable(
   "orders",
   {
     id: text("id").primaryKey(),
-    ownerEmail: text("owner_email").notNull(),
+    ownerEmail: text("owner_email"),
+    city: text("city").notNull().default(""),
     customerName: text("customer_name").notNull(),
     phone: text("phone").notNull(),
     address: text("address").notNull(),
