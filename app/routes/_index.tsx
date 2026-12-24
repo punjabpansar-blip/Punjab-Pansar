@@ -40,7 +40,7 @@ const matchesCategory = (product: { category: string; name: string; badge?: stri
     case "Dried Berries": return product.category === "Berries";
     case "Dates": return name.includes("date");
     case "Supplements": return product.category === "Wellness" || product.category === "Supplements";
-    case "Seeds": return product.category === "Herbs & Seeds" && /seed|kalonji|malanga/.test(name);
+    case "Seeds": return product.category === "Seeds" || (product.category === "Herbs & Seeds" && /seed|kalonji|malanga/.test(name));
     case "Herbal":
     case "All Herbal": return product.category === "Herbal Tea" || product.category === "Herbs & Seeds";
     case "Herbal Tea": return product.category === "Herbal Tea";
