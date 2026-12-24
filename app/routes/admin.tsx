@@ -4,7 +4,7 @@ import { useMemo, useState } from "react";
 import type { FormEvent } from "react";
 import { Link } from "react-router";
 
-const categories = ["Herbs & Seeds", "Seeds", "Herbal Tea", "Dates", "Honey", "Berries", "Dry Fruits", "Oils", "Wellness", "Supplements", "Capsules", "Hair Care", "Brows"];
+const categories = ["Herbs", "Dried Berries", "Dates", "Supplements", "Seeds", "Herbal", "Honey", "Capsules", "Oils", "Dry Fruits", "Hair Care", "Herbs & Seeds", "Herbal Tea", "Berries", "Wellness", "Brows"];
 const emptyDraft = { name: "", category: "Herbs & Seeds", price: "", originalPrice: "", image: "", badge: "", description: "" };
 type AdminProduct = { id: string; name: string; category: string; price: number; originalPrice: number | null; image: string; badge: string | null; description: string };
 type ProductInput = Omit<AdminProduct, "id">;
