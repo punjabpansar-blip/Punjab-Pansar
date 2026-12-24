@@ -645,3 +645,21 @@ footer { background:#24392a; color:#d3ded0; padding:60px 5% 0; }.footer-grid { m
 .detail-write-review{width:100%;min-height:43px;margin-top:6px;border:1px solid #315a3d;border-radius:5px;background:#fff;color:#315a3d;font-size:10px;font-weight:800;letter-spacing:.08em}
 .detail-cart-inline-notice{margin:8px 0;color:#315a3d;font-size:11px}
 @media(max-width:520px){.detail-trust-icons{gap:5px;padding:12px 4px}.detail-trust-icons b{font-size:8px}.detail-payment-methods span{font-size:9px;padding:6px 4px}}
+
+
+/* Product details link, expandable shipping policy and green purchase-promise strip */
+.detail-full-details-link{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-top:9px;padding:15px 14px;border:1px solid #e3e9df;border-radius:5px;background:#f8faf6;color:#285239;text-decoration:none}
+.detail-full-details-link span{font-size:14px;font-weight:750}
+.detail-full-details-link svg{flex:0 0 auto}
+.detail-full-details-link:hover{border-color:#9db39a;background:#f1f6ef}
+.detail-shipping-returns{margin-top:9px;border:1px solid #e3e9df;border-radius:5px;background:#fff;color:#304333}
+.detail-shipping-returns summary{display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:50px;padding:13px 14px;cursor:pointer;list-style:none;font-size:14px;font-weight:750}
+.detail-shipping-returns summary::-webkit-details-marker{display:none}
+.detail-shipping-returns summary svg{transition:transform .2s}
+.detail-shipping-returns[open] summary svg{transform:rotate(180deg)}
+.detail-shipping-returns p{margin:0;padding:0 14px 15px;color:#687768;font-size:12px;line-height:1.8}
+.detail-purchase-promise{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin:13px 0 15px;padding:17px 12px;border-radius:6px;background:#174a34;color:#fff}
+.detail-purchase-promise>div{display:flex;min-width:0;flex-direction:column;align-items:center;justify-content:center;gap:7px;text-align:center}
+.detail-purchase-promise span{font-size:22px;line-height:1}
+.detail-purchase-promise b{font-size:10px;line-height:1.45;font-weight:700}
+@media(max-width:560px){.detail-purchase-promise{grid-template-columns:repeat(2,minmax(0,1fr));gap:16px 8px;padding:16px 9px}.detail-purchase-promise b{font-size:9px}.detail-full-details-link span,.detail-shipping-returns summary{font-size:13px}}
