@@ -15,14 +15,11 @@ function readProductContent(raw: string) {
     const value = JSON.parse(raw);
     if (value && typeof value === "object" && value.version === 1) return {
       description: String(value.description ?? ""), subtitle: String(value.subtitle ?? ""),
-      highlights: Array.isArray(value.highlights) ? value.highlights.join("
-") : "",
-      benefits: Array.isArray(value.benefits) ? value.benefits.join("
-") : "",
+      highlights: Array.isArray(value.highlights) ? value.highlights.join("\n") : "",
+      benefits: Array.isArray(value.benefits) ? value.benefits.join("\n") : "",
       howToUse: String(value.howToUse ?? ""), ingredients: String(value.ingredients ?? ""),
       storage: String(value.storage ?? ""), precautions: String(value.precautions ?? ""),
-      faq: Array.isArray(value.faq) ? value.faq.map((item: any) => `${item.question} | ${item.answer}`).join("
-") : "",
+      faq: Array.isArray(value.faq) ? value.faq.map((item: any) => `${item.question} | ${item.answer}`).join("\n") : "",
       bundleEnabled: Boolean(value.bundleOffers?.enabled),
       buyOnePrice: value.bundleOffers?.prices?.[1] == null ? "" : String(value.bundleOffers.prices[1]),
       buyTwoPrice: value.bundleOffers?.prices?.[2] == null ? "" : String(value.bundleOffers.prices[2]),
