@@ -514,3 +514,30 @@ footer { background:#24392a; color:#d3ded0; padding:60px 5% 0; }.footer-grid { m
   .categories-section .section-top p { max-width: 330px; font-size: 11px; }
   .category-marquee { padding-top: 0; padding-bottom: 10px; }
 }
+
+
+/* Product page refinement inspired by the supplied Karachi Pansar reference. */
+.detail-main-image { background:#fbfcf9; border:1px solid #edf0e9; }
+.detail-main-image img { object-fit:contain; padding:clamp(14px,3vw,38px); mix-blend-mode:multiply; }
+.detail-buy { position:relative; }
+.detail-stock { border:1px solid #e4ebdf; }
+.detail-add { background:#173f2d; transition:background .2s,transform .2s; }
+.detail-add:hover { background:#285a3d; }
+.detail-whatsapp { background:#f8faf6; }
+.detail-benefit-band { margin:0 -5.55%; padding:22px 5.55%; background:#174a34; color:#fff; display:grid; grid-template-columns:repeat(4,1fr); gap:12px; }
+.detail-benefit-band>div { min-width:0; display:grid; grid-template-columns:30px 1fr; align-items:center; column-gap:9px; }
+.detail-benefit-band>div>span { grid-row:span 2; width:28px; height:28px; display:grid; place-items:center; border:1px solid #75967d; border-radius:50%; color:#dce9d7; font-size:15px; }
+.detail-benefit-band b { font-size:10px; font-weight:650; }
+.detail-benefit-band small { color:#c2d2c1; font-size:8px; margin-top:4px; }
+.detail-order-callout { margin:10px 0 38px; padding:28px 30px; background:#f3f6ef; border:1px solid #e5ebdf; display:flex; align-items:center; justify-content:space-between; gap:24px; }
+.detail-order-callout h2 { color:#2d402f; font:400 27px Georgia,serif; margin:8px 0; }
+.detail-order-callout p { color:#778374; font-size:10px; line-height:1.7; margin:0; }
+.detail-order-button { flex:0 0 auto; min-height:44px; padding:0 18px; background:#214b35; color:#fff; display:flex; align-items:center; justify-content:center; gap:12px; text-decoration:none; font-size:9px; font-weight:700; letter-spacing:.08em; }
+@media(max-width:760px) {
+ .detail-benefit-band { grid-template-columns:repeat(2,minmax(0,1fr)); gap:17px 10px; padding:20px 5.55%; }
+ .detail-benefit-band b { font-size:9px; }
+ .detail-benefit-band small { font-size:7px; }
+ .detail-order-callout { display:block; padding:22px 18px; margin:0 0 28px; }
+ .detail-order-callout h2 { font-size:24px; }
+ .detail-order-button { margin-top:18px; width:100%; }
+}
