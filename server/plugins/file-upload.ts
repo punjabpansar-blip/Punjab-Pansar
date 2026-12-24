@@ -35,14 +35,16 @@ export default defineNitroPlugin(() => {
           "x-content-type": mimeType || "application/octet-stream",
           "x-add-random-suffix": "1",
           "x-api-blob-request-id": `${BLOB_STORE_ID}:${Date.now()}:${Math.random().toString(16).slice(2)}`,
-          "x-api-blob-request-attempt": "1",
+          "x-api-blob-request-attempt": "0",
         },
         body: Buffer.from(data),
       });
 
-      const result = await response.json().catch(() => null) as { url?: string; error?: string; message?: string } | null;
+      const result = await response.json().catch(() => null) as { url?: string; error?: { code?: string; message?: string } | string; message?: string } | null;
       if (!response.ok || !result?.url) {
-        const detail = result?.error || result?.message || `HTTP ${response.status}`;
+        const detail = typeof result?.error === "object"
+          ? result.error.message || result.error.code
+          : result?.error || result?.message || `HTTP ${response.status}`;
         throw new Error(`Vercel Blob upload failed: ${detail}`);
       }
 
