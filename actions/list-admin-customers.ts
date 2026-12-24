@@ -18,7 +18,7 @@ export default defineAction({
       orderCount: number; lifetimeValue: number; lastOrderAt: string;
     }>();
     for (const order of orders) {
-      const key = order.phone.trim().replace(/[\s\-()]/g, "") || order.ownerEmail.toLowerCase();
+      const key = order.phone.trim().replace(/[\s\-()]/g, "") || (order.ownerEmail ?? "").toLowerCase();
       const current = customers.get(key);
       if (current) {
         current.orderCount += 1;
@@ -27,7 +27,7 @@ export default defineAction({
         customers.set(key, {
           customerName: order.customerName,
           phone: order.phone,
-          email: order.ownerEmail,
+          email: order.ownerEmail ?? "",
           address: order.address,
           orderCount: 1,
           lifetimeValue: order.status === "cancelled" ? 0 : order.total,
