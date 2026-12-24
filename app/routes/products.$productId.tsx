@@ -35,7 +35,7 @@ export default function ProductDetailRoute() {
     onError: (error) => setNotice(error.message),
   });
   const product = productQuery.data;
-  const image = product ? (product.image.startsWith("/") ? categoryImage[product.category] : product.image) : "";
+  const image = product ? (product.image.startsWith("/") ? (categoryImage[product.category] ?? categoryImage["Herbs & Seeds"]) : product.image) : "";
   const related = (productsQuery.data ?? []).filter((item) => item.id !== productId).slice(0, 4);
   const requestSignIn = () => window.location.assign(appPath("/sign-in"));
 
