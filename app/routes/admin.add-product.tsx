@@ -29,8 +29,7 @@ function readProductContent(raw: string) {
   return { description: raw, subtitle: "", highlights: "", benefits: "", howToUse: "", ingredients: "", storage: "", precautions: "", faq: "", bundleEnabled: false, buyOnePrice: "", buyTwoPrice: "", buyThreePrice: "" };
 }
 function writeProductContent(draft: typeof emptyDraft) {
-  const lines = (value: string) => value.split(/\r?
-/).map((item) => item.trim()).filter(Boolean);
+  const lines = (value: string) => value.split(/\\r?\\n/).map((item) => item.trim()).filter(Boolean);
   return JSON.stringify({
     version: 1, description: draft.description.trim(), subtitle: draft.subtitle.trim(),
     highlights: lines(draft.highlights), benefits: lines(draft.benefits),
