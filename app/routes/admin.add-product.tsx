@@ -65,7 +65,8 @@ export function meta() {
 }
 
 export default function AdminRoute() {
-  const navigate = useNavigate();\n  const [searchParams] = useSearchParams();
+  const navigate = useNavigate();
+  const [searchParams] = useSearchParams();
   const { status, session } = useSession();
   const isAuthenticated = status === "authenticated";
   const productsQuery = useActionQuery<AdminProduct[]>("list-admin-products", {}, { enabled: isAuthenticated });
@@ -80,7 +81,9 @@ export default function AdminRoute() {
   const deleteProduct = useActionMutation<{ id: string }, { id: string }>("delete-product");
   const products = productsQuery.data ?? [];
   const visibleProducts = useMemo(() => products.filter((product) => `${product.name} ${product.category}`.toLowerCase().includes(search.toLowerCase())), [products, search]);
-  const busy = uploadImage.isPending || createProduct.isPending || updateProduct.isPending;\n  const editId = searchParams.get("edit");\n  useEffect(() => { if (!editId || !productsQuery.data) return; const product = productsQuery.data.find((item) => item.id === editId); if (!product) return; setEditingId(product.id); setImageUpload(null); setDraft({ name: product.name, category: product.category, price: String(product.price), originalPrice: product.originalPrice == null ? "" : String(product.originalPrice), image: product.image, badge: product.badge ?? "", ...readProductContent(product.description) }); }, [editId, productsQuery.data]);
+  const busy = uploadImage.isPending || createProduct.isPending || updateProduct.isPending;
+  const editId = searchParams.get("edit");
+  useEffect(() => { if (!editId || !productsQuery.data) return; const product = productsQuery.data.find((item) => item.id === editId); if (!product) return; setEditingId(product.id); setImageUpload(null); setDraft({ name: product.name, category: product.category, price: String(product.price), originalPrice: product.originalPrice == null ? "" : String(product.originalPrice), image: product.image, badge: product.badge ?? "", ...readProductContent(product.description) }); }, [editId, productsQuery.data]);
 
   const resetDraft = () => {
     setDraft(emptyDraft);
