@@ -5,7 +5,7 @@ import { Link } from "react-router";
 
 type OrderItem = { id: string; name: string; unitPrice: number; quantity: number };
 type AdminOrder = {
-  id: string; ownerEmail: string; customerName: string; phone: string; address: string;
+  id: string; ownerEmail: string | null; customerName: string; phone: string; city: string; address: string;
   total: number; paymentMethod: string; status: string; createdAt: string; items: OrderItem[];
 };
 const statuses = ["pending", "confirmed", "processing", "shipped", "delivered", "cancelled"] as const;
@@ -74,7 +74,7 @@ export default function AdminOrdersRoute() {
         : visibleOrders.length === 0 ? <div className="admin-empty"><IconClipboardList size={24}/> No matching orders found.</div>
         : <div className="admin-order-list">{visibleOrders.map((order) => <article className="admin-order-row" key={order.id}>
           <div className="admin-order-top"><div><b>Order #{shortId(order.id)}</b><small>{new Date(order.createdAt).toLocaleString("en-PK", { dateStyle:"medium", timeStyle:"short" })}</small></div><strong>{money(order.total)}</strong></div>
-          <div className="admin-order-customer"><b>{order.customerName}</b><a href={`tel:${order.phone}`}>{order.phone}</a><span>{order.ownerEmail}</span><p>{order.address}</p></div>
+          <div className="admin-order-customer"><b>{order.customerName}</b><a href={`tel:${order.phone}`}>{order.phone}</a>{order.ownerEmail && <span>{order.ownerEmail}</span>}<p>{order.city ? `${order.city} · ` : ""}{order.address}</p></div>
           <div className="admin-order-items">{order.items.map((item) => <div key={item.id}><span>{item.name} × {item.quantity}</span><b>{money(item.unitPrice * item.quantity)}</b></div>)}</div>
           <div className="admin-order-bottom"><span className="admin-order-payment">Cash on delivery</span><label>Order status<select value={order.status} onChange={(event) => changeStatus(order, event.target.value)} disabled={updateStatus.isPending}>{statuses.map((value) => <option key={value} value={value}>{value[0].toUpperCase()+value.slice(1)}</option>)}</select></label></div>
         </article>)}</div>}
