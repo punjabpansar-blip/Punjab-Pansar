@@ -5,10 +5,34 @@ import type { FormEvent } from "react";
 import { Link } from "react-router";
 
 const categories = ["Herbs", "Dried Berries", "Dates", "Supplements", "Seeds", "Herbal", "Honey", "Capsules", "Oils", "Dry Fruits", "Hair Care", "Herbs & Seeds", "Herbal Tea", "Berries", "Wellness", "Brows"];
-const emptyDraft = { name: "", category: "Herbs & Seeds", price: "", originalPrice: "", image: "", badge: "", description: "" };
+const emptyDraft = { name: "", category: "Herbs & Seeds", price: "", originalPrice: "", image: "", badge: "", description: "", subtitle: "", highlights: "", benefits: "", howToUse: "", ingredients: "", storage: "", precautions: "", faq: "" };
 type AdminProduct = { id: string; name: string; category: string; price: number; originalPrice: number | null; image: string; badge: string | null; description: string };
 type ProductInput = Omit<AdminProduct, "id">;
 const money = (value: number) => `Rs. ${value.toLocaleString("en-PK")}`;
+function readProductContent(raw: string) {
+  try {
+    const value = JSON.parse(raw);
+    if (value && typeof value === "object" && value.version === 1) return {
+      description: String(value.description ?? ""), subtitle: String(value.subtitle ?? ""),
+      highlights: Array.isArray(value.highlights) ? value.highlights.join("\\n") : "",
+      benefits: Array.isArray(value.benefits) ? value.benefits.join("\\n") : "",
+      howToUse: String(value.howToUse ?? ""), ingredients: String(value.ingredients ?? ""),
+      storage: String(value.storage ?? ""), precautions: String(value.precautions ?? ""),
+      faq: Array.isArray(value.faq) ? value.faq.map((item: any) => `${item.question} | ${item.answer}`).join("\\n") : "",
+    };
+  } catch {}
+  return { description: raw, subtitle: "", highlights: "", benefits: "", howToUse: "", ingredients: "", storage: "", precautions: "", faq: "" };
+}
+function writeProductContent(draft: typeof emptyDraft) {
+  const lines = (value: string) => value.split("\\n").map((item) => item.trim()).filter(Boolean);
+  return JSON.stringify({
+    version: 1, description: writeProductContent(draft), subtitle: draft.subtitle.trim(),
+    highlights: lines(draft.highlights), benefits: lines(draft.benefits),
+    howToUse: draft.howToUse.trim(), ingredients: draft.ingredients.trim(),
+    storage: draft.storage.trim(), precautions: draft.precautions.trim(),
+    faq: lines(draft.faq).map((line) => { const [question, ...answer] = line.split("|"); return { question: question.trim(), answer: answer.join("|").trim() }; }).filter((item) => item.question && item.answer),
+  });
+}
 const imageFor = (category: string) => category === "Honey"
   ? "https://images.pexels.com/photos/9228574/pexels-photo-9228574.jpeg"
   : category === "Berries" || category === "Dry Fruits" || category === "Dates"
@@ -94,7 +118,7 @@ export default function AdminRoute() {
       originalPrice: product.originalPrice === null ? "" : String(product.originalPrice),
       image: product.image,
       badge: product.badge ?? "",
-      description: product.description,
+      ...readProductContent(product.description),
     });
     setNotice("");
     document.getElementById("product-form")?.scrollIntoView({ behavior: "smooth", block: "start" });
@@ -127,7 +151,17 @@ export default function AdminRoute() {
             <label className="admin-field">Product image<input type="file" accept="image/png,image/jpeg,image/webp" onChange={async (event) => { const file = event.currentTarget.files?.[0]; if (!file) return; if (file.size > 5_000_000 || !["image/png", "image/jpeg", "image/webp"].includes(file.type)) { setImageUpload(null); setNotice("Choose a PNG, JPEG, or WebP image up to 5 MB."); return; } try { setImageUpload({ data: await readImage(file), filename: file.name }); setNotice(""); } catch (error) { setNotice(error instanceof Error ? error.message : "Could not read the selected image."); } }}/></label>
             <label className="admin-field">Or paste an image URL<input type="url" maxLength={2048} value={draft.image} onChange={(event) => { setDraft({ ...draft, image: event.target.value }); setImageUpload(null); }} placeholder="https://…"/></label>
             {(imageUpload?.data || draft.image) && <img className="admin-image-preview" src={imageUpload?.data ?? (draft.image.startsWith("/") ? imageFor(draft.category) : draft.image)} alt="Product preview"/>}
-            <label className="admin-field">Product details for product page<textarea maxLength={2000} rows={8} value={draft.description} onChange={(event) => setDraft({ ...draft, description: event.target.value })} placeholder="Write complete product details: overview, key features, benefits, how to use, ingredients, storage and precautions. These details appear in the Product Details section."/></label>
+            <div className="admin-detail-settings"><div className="admin-detail-settings-heading"><span className="admin-kicker">PRODUCT PAGE CONTENT</span><h3>Detailed product page settings</h3><p>Fill in the information for this product. Leave a field empty if it does not apply.</p></div>
+            <label className="admin-field">Short subtitle<input maxLength={180} value={draft.subtitle} onChange={(event) => setDraft({ ...draft, subtitle: event.target.value })} placeholder="A short line under the product name"/></label>
+            <label className="admin-field">Product overview<textarea maxLength={5000} rows={5} value={draft.description} onChange={(event) => setDraft({ ...draft, description: event.target.value })} placeholder="Detailed product description and overview"/></label>
+            <label className="admin-field">Product highlights <small>(one per line)</small><textarea maxLength={3000} rows={4} value={draft.highlights} onChange={(event) => setDraft({ ...draft, highlights: event.target.value })} placeholder={"Naturally selected\\nCarefully packed\\nQuality checked"}/></label>
+            <label className="admin-field">Benefits <small>(one per line)</small><textarea maxLength={4000} rows={5} value={draft.benefits} onChange={(event) => setDraft({ ...draft, benefits: event.target.value })} placeholder="Add product benefits. Only include claims supported by your product information."/></label>
+            <label className="admin-field">How to use<textarea maxLength={2500} rows={4} value={draft.howToUse} onChange={(event) => setDraft({ ...draft, howToUse: event.target.value })} placeholder="Usage instructions"/></label>
+            <label className="admin-field">Ingredients / composition<textarea maxLength={2500} rows={3} value={draft.ingredients} onChange={(event) => setDraft({ ...draft, ingredients: event.target.value })} placeholder="Ingredients or composition as printed on the pack"/></label>
+            <label className="admin-field">Storage instructions<textarea maxLength={1500} rows={3} value={draft.storage} onChange={(event) => setDraft({ ...draft, storage: event.target.value })} placeholder="Storage instructions"/></label>
+            <label className="admin-field">Precautions<textarea maxLength={2500} rows={3} value={draft.precautions} onChange={(event) => setDraft({ ...draft, precautions: event.target.value })} placeholder="Warnings and precautions"/></label>
+            <label className="admin-field">Frequently asked questions <small>(one per line, format: Question | Answer)</small><textarea maxLength={4000} rows={5} value={draft.faq} onChange={(event) => setDraft({ ...draft, faq: event.target.value })} placeholder={"How do I use this product? | Follow the instructions on the pack.\\nHow is it delivered? | Nationwide delivery is available."}/></label>
+          </div>
             <button className="admin-save" type="submit" disabled={busy}>{busy ? <><IconUpload size={17}/> Saving…</> : <><IconPlus size={17}/>{editingId ? "Save changes" : "Add product"}</>}</button>
           </form>
         </section>
