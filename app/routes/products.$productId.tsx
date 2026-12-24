@@ -100,6 +100,14 @@ export default function ProductDetailRoute() {
             <div className="detail-trust-icons"><div><span>💵</span><b>Cash on Delivery</b></div><div><span>🚚</span><b>Fast Shipping</b></div><div><span>↩️</span><b>7-Day Easy Return</b></div><div><span>🌿</span><b>100% Organic</b></div></div>
             <div className="detail-payment-methods" aria-label="Payment methods"><span>Cash on delivery</span><span>Direct bank transfer</span><span>EasyPaisa or JazzCash</span><span>PayFast Web Checkout</span></div>
             <button type="button" className="detail-write-review" onClick={() => document.getElementById("reviews")?.scrollIntoView({ behavior: "smooth", block: "start" })}>WRITE A REVIEW</button>
+            <a className="detail-full-details-link" href="#description"><span>Full product details</span><IconArrowRight size={17}/></a>
+            <details className="detail-shipping-returns"><summary><span>Shipping &amp; Returns</span><IconChevronDown size={17}/></summary><p>Delivered in 2–4 working days. Not satisfied? Return within 7 days for a full refund.</p></details>
+            <section className="detail-purchase-promise" aria-label="Shopping promises">
+              <div><span>🛍️</span><b>17+ Sold</b></div>
+              <div><span>💵</span><b>Cash on Delivery</b></div>
+              <div><span>🚚</span><b>Free Delivery above ₨2,500</b></div>
+              <div><span>↩️</span><b>Money-Back Guarantee</b></div>
+            </section>
             <div className="detail-sku"><span>SKU</span><b>{product.id.toUpperCase()}</b></div><div className="detail-categories"><span>Category</span><Link to={`/?category=${encodeURIComponent(shopCategory(product.category))}`}>{product.category}</Link></div>
           </section>
         </section>
