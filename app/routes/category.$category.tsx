@@ -3,9 +3,10 @@ import { Link, useParams } from "react-router";
 import { useActionQuery } from "@agent-native/core/client/hooks";
 import { IconArrowLeft, IconLeaf, IconShoppingBag } from "@tabler/icons-react";
 
-const categoryNames = ["Herbs", "Dried Berries", "Dates", "Supplements", "Seeds", "Herbal", "Honey", "Capsules", "Oils", "Dry Fruits", "Hair Care", "Brows"];
+const categoryNames = ["Berries", "Dry Fruits", "Herbal Tea", "Herbs & Seeds", "Honey", "Oils", "Seeds", "Wellness"];
 const matchesCategory = (product: { category: string; name: string; badge?: string | null }, selected: string) => {
   const name = product.name.toLowerCase();
+  if (product.category === selected) return true;
   switch (selected) {
     case "Herbs": return product.category === "Herbs & Seeds";
     case "Dried Berries": return product.category === "Berries";
