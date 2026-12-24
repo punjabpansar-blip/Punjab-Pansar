@@ -6,6 +6,7 @@
 
 import { sql } from "drizzle-orm";
 import {
+  check,
   index,
   integer,
   pgTable,
@@ -98,5 +99,7 @@ export const productReviews = pgTable(
   (t) => [
     index("product_reviews_product_status_idx").on(t.productId, t.status),
     index("product_reviews_status_created_idx").on(t.status, t.createdAt),
+    check("product_reviews_rating_check", sql`${t.rating} BETWEEN 1 AND 5`),
+    check("product_reviews_status_check", sql`${t.status} IN ('pending', 'approved', 'rejected')`),
   ],
 );
