@@ -39,7 +39,7 @@ const categoryImages: Record<string, string> = {
   Herbal: "https://images.pexels.com/photos/28513379/pexels-photo-28513379.jpeg",
   Honey: "https://ecolbee.com/wp-content/uploads/2024/11/local-honey-9061428_1280.png",
   Capsules: "https://images.pexels.com/photos/3683074/pexels-photo-3683074.jpeg",
-  Oils: "https://www.aromaterapimarket.com/Data/img/menu_item/8/tr_img_1_48.webp",
+  Oils: "https://herbalstems.co.uk/cdn/shop/files/BlackSeeds.jpg?v=1783100390&width=1000",
   "Dry Fruits": "https://andhapansari.com/media/home_banners/Andha_Pansari_Dryfruits.png",
   "Hair Care": "https://images.pexels.com/photos/3738349/pexels-photo-3738349.jpeg",
   Brows: "https://images.pexels.com/photos/3738349/pexels-photo-3738349.jpeg",
