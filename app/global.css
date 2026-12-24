@@ -480,3 +480,37 @@ footer { background:#24392a; color:#d3ded0; padding:60px 5% 0; }.footer-grid { m
   .category-marquee .category-card { flex-basis:230px; }
   .category-marquee .category-card img { aspect-ratio:1 / 1; }
 }
+
+
+/* Tighten the homepage hero-to-category spacing and category heading rhythm. */
+.categories-section {
+  padding-top: 34px;
+}
+.categories-section .section-top {
+  margin-bottom: 14px;
+  gap: 4px;
+}
+.categories-section .section-kicker {
+  display: block;
+  line-height: 1.35;
+  margin-bottom: 3px;
+}
+.categories-section .section-top h2 {
+  margin: 4px 0 6px;
+  line-height: 1.08;
+}
+.categories-section .section-top p {
+  margin: 0;
+  line-height: 1.45;
+}
+.category-marquee {
+  padding-top: 0;
+  padding-bottom: 14px;
+}
+@media(max-width:760px) {
+  .categories-section { padding-top: 24px; }
+  .categories-section .section-top { margin-bottom: 10px; gap: 3px; }
+  .categories-section .section-top h2 { margin: 3px 0 5px; font-size: 30px; }
+  .categories-section .section-top p { max-width: 330px; font-size: 11px; }
+  .category-marquee { padding-top: 0; padding-bottom: 10px; }
+}
