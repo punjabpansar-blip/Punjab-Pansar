@@ -14,10 +14,10 @@ const categoryImages: Record<string, string> = {
   Oils: "https://herbalstems.co.uk/cdn/shop/files/BlackSeeds.jpg?v=1783100390&width=1000",
   Herbs: "https://cdn-falhf.nitrocdn.com/upigBmgbyhfhVpKiYfgsYNLJhnBxytme/assets/images/optimized/rev-6433ec5/richmondnaturalmed.com/wp-content/uploads/2014/02/Fotolia_40138917_M.jpg",
   "Dried Berries": "https://images.pexels.com/photos/38802747/pexels-photo-38802747.jpeg",
-  Dates: "https://images.pexels.com/photos/6200512/pexels-photo-6200512.jpeg",
+  Dates: "https://static-01.daraz.lk/p/55f9445bdc75e1e20e8be9b89ff255f9.jpg",
   Herbal: "https://images.pexels.com/photos/28513379/pexels-photo-28513379.jpeg",
-  Supplements: "https://cdn.myikas.com/images/3ce34d9f-30a7-4269-a7bf-b0488b40e5f9/251cc660-854d-425c-8902-fb77dbbda5f3/image_1080.jpg",
-  Capsules: "https://cdn.myikas.com/images/3ce34d9f-30a7-4269-a7bf-b0488b40e5f9/251cc660-854d-425c-8902-fb77dbbda5f3/image_1080.jpg",
+  Supplements: "https://www.corescorp.com/assets/img/naturtree-visual.png",
+  Capsules: "https://cdn.prod.website-files.com/65d39e810a3b747a3a583229/66107e544580eb39eaedd8c2_AdobeStock_255747623caps.png",
   "Hair Care": "https://www.aarogyanutrimix.in/cdn/shop/collections/Hair_Care_Combo_New_AI.png?v=1756196398",
   "Dry Fruits": "https://images.pexels.com/photos/5945755/pexels-photo-5945755.jpeg",
 };
