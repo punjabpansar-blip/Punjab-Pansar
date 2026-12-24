@@ -8,16 +8,17 @@ export default defineAction({
   schema: z.object({
     productId: z.string().min(1),
     customerName: z.string().trim().min(2).max(80),
+    email: z.string().trim().email().max(254),
     rating: z.number().int().min(1).max(5),
     review: z.string().trim().min(10).max(1200),
   }),
   requiresAuth: false,
-  run: async ({ productId, customerName, rating, review }) => {
+  run: async ({ productId, customerName, email, rating, review }) => {
     const db = getDb();
     const [product] = await db.select({ id: schema.products.id }).from(schema.products).where(eq(schema.products.id, productId)).limit(1);
     if (!product) fail("Product not found.", { statusCode: 404 });
     const [row] = await db.insert(schema.productReviews).values({
-      id: crypto.randomUUID(), productId, customerName, rating, review, status: "pending",
+      id: crypto.randomUUID(), productId, customerName, email, rating, review, status: "pending",
     }).returning();
     return { id: row.id, status: row.status, message: "Thank you. Your review has been submitted for approval." };
   },
