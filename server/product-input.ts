@@ -1,19 +1,9 @@
 import { z } from "zod";
 
 const productCategories = [
-  "Herbs & Seeds",
-  "Seeds",
-  "Herbal Tea",
-  "Dates",
-  "Honey",
-  "Berries",
-  "Dry Fruits",
-  "Oils",
-  "Wellness",
-  "Supplements",
-  "Capsules",
-  "Hair Care",
-  "Brows",
+  "Herbs", "Dried Berries", "Dates", "Supplements", "Seeds", "Herbal",
+  "Honey", "Capsules", "Oils", "Dry Fruits", "Hair Care", "Herbs & Seeds",
+  "Herbal Tea", "Berries", "Wellness", "Brows",
 ] as const;
 
 export const productInputSchema = z.object({
