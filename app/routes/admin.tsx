@@ -14,19 +14,19 @@ function readProductContent(raw: string) {
     const value = JSON.parse(raw);
     if (value && typeof value === "object" && value.version === 1) return {
       description: String(value.description ?? ""), subtitle: String(value.subtitle ?? ""),
-      highlights: Array.isArray(value.highlights) ? value.highlights.join("\\n") : "",
-      benefits: Array.isArray(value.benefits) ? value.benefits.join("\\n") : "",
+      highlights: Array.isArray(value.highlights) ? value.highlights.join("\n") : "",
+      benefits: Array.isArray(value.benefits) ? value.benefits.join("\n") : "",
       howToUse: String(value.howToUse ?? ""), ingredients: String(value.ingredients ?? ""),
       storage: String(value.storage ?? ""), precautions: String(value.precautions ?? ""),
-      faq: Array.isArray(value.faq) ? value.faq.map((item: any) => `${item.question} | ${item.answer}`).join("\\n") : "",
+      faq: Array.isArray(value.faq) ? value.faq.map((item: any) => `${item.question} | ${item.answer}`).join("\n") : "",
     };
   } catch {}
   return { description: raw, subtitle: "", highlights: "", benefits: "", howToUse: "", ingredients: "", storage: "", precautions: "", faq: "" };
 }
 function writeProductContent(draft: typeof emptyDraft) {
-  const lines = (value: string) => value.split("\\n").map((item) => item.trim()).filter(Boolean);
+  const lines = (value: string) => value.split(/\r?\n/).map((item) => item.trim()).filter(Boolean);
   return JSON.stringify({
-    version: 1, description: writeProductContent(draft), subtitle: draft.subtitle.trim(),
+    version: 1, description: draft.description.trim(), subtitle: draft.subtitle.trim(),
     highlights: lines(draft.highlights), benefits: lines(draft.benefits),
     howToUse: draft.howToUse.trim(), ingredients: draft.ingredients.trim(),
     storage: draft.storage.trim(), precautions: draft.precautions.trim(),
@@ -92,7 +92,7 @@ export default function AdminRoute() {
         originalPrice: draft.originalPrice ? Number(draft.originalPrice) : null,
         image,
         badge: draft.badge.trim() || null,
-        description: draft.description.trim(),
+        description: writeProductContent(draft),
       };
       if (editingId) {
         await updateProduct.mutateAsync({ id: editingId, ...product });
