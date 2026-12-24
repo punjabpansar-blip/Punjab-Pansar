@@ -3,7 +3,17 @@ import { Link, useParams } from "react-router";
 import { useActionQuery } from "@agent-native/core/client/hooks";
 import { IconArrowLeft, IconLeaf, IconShoppingBag } from "@tabler/icons-react";
 
-const categoryNames = ["Berries", "Dry Fruits", "Herbal Tea", "Herbs & Seeds", "Honey", "Oils", "Seeds", "Wellness"];
+const slugify = (value: string) => value.toLowerCase().replace(/&/g, "and").replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
+const categoryImages: Record<string, string> = {
+  "Herbs & Seeds": "https://images.pexels.com/photos/6694193/pexels-photo-6694193.jpeg",
+  Berries: "https://images.pexels.com/photos/38802747/pexels-photo-38802747.jpeg",
+  "Herbal Tea": "https://images.pexels.com/photos/28513379/pexels-photo-28513379.jpeg",
+  Wellness: "https://images.pexels.com/photos/3683074/pexels-photo-3683074.jpeg",
+  Seeds: "https://images.pexels.com/photos/4110251/pexels-photo-4110251.jpeg",
+  Honey: "https://images.pexels.com/photos/9228574/pexels-photo-9228574.jpeg",
+  Oils: "https://images.pexels.com/photos/7020055/pexels-photo-7020055.jpeg",
+  "Dry Fruits": "https://images.pexels.com/photos/5945755/pexels-photo-5945755.jpeg",
+};
 const matchesCategory = (product: { category: string; name: string; badge?: string | null }, selected: string) => {
   const name = product.name.toLowerCase();
   if (product.category === selected) return true;
@@ -32,14 +42,16 @@ export function meta({ params }: { params: { category?: string } }) {
 
 export default function CategoryRoute() {
   const { category = "" } = useParams();
-  const selected = categoryNames.find((name) => name.toLowerCase().replace(/&/g, "and").replace(/\s+/g, "-") === category.toLowerCase()) ?? category.split("-").map((part) => part.charAt(0).toUpperCase() + part.slice(1)).join(" ");
   const query = useActionQuery("list-products", {});
   const products = query.data ?? [];
+  const selected = products.map((product) => product.category).find((name) => slugify(name) === category.toLowerCase())
+    ?? category.split("-").map((part) => part.charAt(0).toUpperCase() + part.slice(1)).join(" ");
   const filtered = useMemo(() => products.filter((product) => matchesCategory(product, selected)), [products, selected]);
+  const categoryImage = categoryImages[selected] ?? categoryImages["Herbs & Seeds"];
   return <main className="category-page">
     <div className="category-page-top"><Link to="/"><IconArrowLeft size={17}/> Back to home</Link><span><IconLeaf size={16}/> PUNJAB PANSAR</span></div>
     <header className="category-page-heading"><small>SHOP BY CATEGORY</small><h1>{selected}</h1><p>Explore our carefully selected natural essentials.</p><b>{query.isLoading ? "Loading products…" : `${filtered.length} ${filtered.length === 1 ? "product" : "products"}`}</b></header>
-    {query.isError ? <div className="category-page-empty">Products couldn't be loaded. Please refresh and try again.</div> : query.isLoading ? <div className="category-page-empty">Finding products for you…</div> : filtered.length === 0 ? <div className="category-page-empty"><IconShoppingBag size={34}/><h2>No products in this category yet</h2><p>We're adding more natural essentials soon.</p><Link to="/">Explore all categories</Link></div> : <div className="category-page-grid">{filtered.map((product) => <article className="category-product-card" key={product.id}><Link to={`/products/${product.id}`} className="category-product-image"><img src={product.image?.startsWith("/") ? "https://images.pexels.com/photos/6694193/pexels-photo-6694193.jpeg" : product.image} alt={product.name} loading="lazy"/>{product.badge && <span>{product.badge}</span>}</Link><div><small>{product.category}</small><h2><Link to={`/products/${product.id}`}>{product.name}</Link></h2><strong>{money(product.price)}</strong>{product.originalPrice && <del>{money(product.originalPrice)}</del>}</div></article>)}</div>}
+    {query.isError ? <div className="category-page-empty">Products couldn't be loaded. Please refresh and try again.</div> : query.isLoading ? <div className="category-page-empty">Finding products for you…</div> : filtered.length === 0 ? <div className="category-page-empty"><IconShoppingBag size={34}/><h2>No products in this category yet</h2><p>We're adding more natural essentials soon.</p><Link to="/">Explore all categories</Link></div> : <div className="category-page-grid">{filtered.map((product) => <article className="category-product-card" key={product.id}><Link to={`/products/${product.id}`} className="category-product-image"><img src={product.image?.startsWith("/") ? categoryImage : product.image} alt={product.name} loading="lazy"/>{product.badge && <span>{product.badge}</span>}</Link><div><small>{product.category}</small><h2><Link to={`/products/${product.id}`}>{product.name}</Link></h2><strong>{money(product.price)}</strong>{product.originalPrice && <del>{money(product.originalPrice)}</del>}</div></article>)}</div>}
     <footer className="category-page-footer"><Link to="/">← Continue shopping at Punjab Pansar</Link></footer>
   </main>;
 }
