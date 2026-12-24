@@ -9,7 +9,7 @@ export default defineAction({
     productId: z.string().min(1),
     quantity: z.number().int().min(1).max(99),
     customerName: z.string().trim().min(2).max(100),
-    phone: z.string().trim().transform((v) => v.replace(/[\\s\\-()]/g, "")).pipe(z.string().regex(/^\\+?[0-9]{10,15}$/)),
+    phone: z.string().trim().transform((v) => v.replace(/[\s\-()]/g, "")).pipe(z.string().regex(/^\+?[0-9]{10,15}$/)),
     city: z.string().trim().min(2).max(80),
     address: z.string().trim().min(10).max(500),
   }),
