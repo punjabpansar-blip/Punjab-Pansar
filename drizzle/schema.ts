@@ -91,6 +91,7 @@ export const productReviews = pgTable(
     id: text("id").primaryKey(),
     productId: text("product_id").notNull().references(() => products.id, { onDelete: "cascade" }),
     customerName: text("customer_name").notNull(),
+    email: text("email").notNull(),
     rating: integer("rating").notNull(),
     review: text("review").notNull(),
     status: text("status").notNull().default("pending"),
