@@ -59,6 +59,7 @@ export default function ProductDetailRoute() {
   const { status } = useSession();
   const isAuthenticated = status === "authenticated";
   const productQuery = useActionQuery("get-product", { id: productId }, { enabled: Boolean(productId) });
+  const salesQuery = useActionQuery<{ soldCount: number }>("get-product-sales", { productId }, { enabled: Boolean(productId), refetchInterval: 30000 });
   const productsQuery = useActionQuery("list-products", {});
   const addToCart = useActionMutation("create-cart-item", {
     onSuccess: () => setNotice("Added to your cart."),
@@ -103,7 +104,7 @@ export default function ProductDetailRoute() {
             <a className="detail-full-details-link" href="#description"><span>Full product details</span><IconArrowRight size={17}/></a>
             <details className="detail-shipping-returns"><summary><span>Shipping &amp; Returns</span><IconChevronDown size={17}/></summary><p>Delivered in 2–4 working days. Not satisfied? Return within 7 days for a full refund.</p></details>
             <section className="detail-purchase-promise" aria-label="Shopping promises">
-              <div><span>🛍️</span><b>17+ Sold</b></div>
+              <div><span>🛍️</span><b>{salesQuery.isLoading ? "…" : (salesQuery.data?.soldCount ?? 0).toLocaleString("en-PK")} Sold</b></div>
               <div><span>💵</span><b>Cash on Delivery</b></div>
               <div><span>🚚</span><b>Free Delivery above ₨2,500</b></div>
               <div><span>↩️</span><b>Money-Back Guarantee</b></div>
