@@ -87,7 +87,8 @@ function RichTextEditor({ value, onChange, placeholder }: { value: string; onCha
     <small className="admin-rich-help">Select text to format it. Changes are saved with the product.</small>
   </div>;
 }
-\nexport function meta() {
+
+export function meta() {
   return [{ title: "Product Admin | Punjab Pansar" }, { name: "robots", content: "noindex, nofollow" }];
 }
 
