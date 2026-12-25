@@ -63,12 +63,14 @@ function RichTextEditor({ value, onChange }: { value: string; onChange: (value: 
     ["Heading 3", "formatBlock", "H3"], ["Paragraph", "formatBlock", "P"],
     ["Bulleted list", "insertUnorderedList", "• List"], ["Numbered list", "insertOrderedList", "1. List"],
     ["Align left", "justifyLeft", "Left"], ["Align center", "justifyCenter", "Center"],
-    ["Align right", "justifyRight", "Right"], ["Undo", "undo", "↶"], ["Redo", "redo", "↷"],
+    ["Align right", "justifyRight", "Right"], ["Indent", "indent", "→ Indent"], ["Outdent", "outdent", "← Outdent"], ["Undo", "undo", "↶"], ["Redo", "redo", "↷"],
     ["Clear formatting", "removeFormat", "Clear"],
   ] as const;
   return <div className="admin-rich-editor">
     <div className="admin-rich-toolbar" role="toolbar" aria-label="Product content formatting">
       {tools.map(([label, command, caption]) => <button key={label} type="button" title={label} aria-label={label} onMouseDown={(event) => event.preventDefault()} onClick={() => run(command, command === "formatBlock" ? caption.toLowerCase() : undefined)}>{caption}</button>)}
+      <button type="button" title="Text color" onMouseDown={(event) => event.preventDefault()} onClick={() => { const color = window.prompt("Enter text color (e.g. #245238)"); if (color && /^#[0-9a-f]{6}$/i.test(color)) run("foreColor", color); }}>Text color</button>
+      <button type="button" title="Highlight color" onMouseDown={(event) => event.preventDefault()} onClick={() => { const color = window.prompt("Enter highlight color (e.g. #fff2a8)"); if (color && /^#[0-9a-f]{6}$/i.test(color)) run("hiliteColor", color); }}>Highlight</button>
       <button type="button" title="Insert link" onMouseDown={(event) => event.preventDefault()} onClick={() => { const url = window.prompt("Enter link URL (https://…)"); if (url && /^https?:\/\//i.test(url)) run("createLink", url); }}>Link</button>
     </div>
     <div ref={editorRef} className="admin-rich-content" contentEditable suppressContentEditableWarning role="textbox" aria-label="Product content editor" aria-multiline="true" data-placeholder="Write any product information here. Select text to format it…" onInput={(event) => onChange(event.currentTarget.innerHTML)} />
