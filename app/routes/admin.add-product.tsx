@@ -1,6 +1,6 @@
 import { useActionMutation, useActionQuery, useSession } from "@agent-native/core/client/hooks";
 import { IconArrowLeft, IconEdit, IconPackage, IconPlus, IconSearch, IconTrash, IconUpload, IconX } from "@tabler/icons-react";
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { useNavigate, useSearchParams } from "react-router";
 import type { FormEvent } from "react";
 import { Link } from "react-router";
@@ -56,7 +56,38 @@ function readImage(file: File) {
   });
 }
 
-export function meta() {
+
+function RichTextEditor({ value, onChange, placeholder }: { value: string; onChange: (value: string) => void; placeholder: string }) {
+  const editorRef = useRef<HTMLDivElement>(null);
+  const [activeColor, setActiveColor] = useState("#243b2b");
+  useEffect(() => {
+    const node = editorRef.current;
+    if (node && node.innerHTML !== value) node.innerHTML = value || "";
+  }, [value]);
+  const run = (command: string, commandValue?: string) => {
+    editorRef.current?.focus();
+    document.execCommand(command, false, commandValue);
+    if (editorRef.current) onChange(editorRef.current.innerHTML);
+  };
+  const toolbar = [
+    ["Bold", "bold"], ["Italic", "italic"], ["Underline", "underline"], ["Strike", "strikeThrough"],
+    ["H1", "formatBlock", "h1"], ["H2", "formatBlock", "h2"], ["H3", "formatBlock", "h3"],
+    ["• List", "insertUnorderedList"], ["1. List", "insertOrderedList"],
+    ["Left", "justifyLeft"], ["Center", "justifyCenter"], ["Right", "justifyRight"],
+    ["Undo", "undo"], ["Redo", "redo"], ["Clear", "removeFormat"],
+  ] as const;
+  return <div className="admin-rich-editor">
+    <div className="admin-rich-toolbar" role="toolbar" aria-label="Text formatting">
+      {toolbar.map(([label, command, commandValue]) => <button key={label} type="button" title={label} onMouseDown={(event) => event.preventDefault()} onClick={() => run(command, commandValue)}>{label}</button>)}
+      <label className="admin-rich-color" title="Text color">A <input aria-label="Text color" type="color" value={activeColor} onChange={(event) => { setActiveColor(event.target.value); run("foreColor", event.target.value); }}/></label>
+      <button type="button" onMouseDown={(event) => event.preventDefault()} onClick={() => { const url = window.prompt("Enter link URL"); if (url) run("createLink", url); }}>Link</button>
+      <button type="button" onMouseDown={(event) => event.preventDefault()} onClick={() => run("unlink")}>Unlink</button>
+    </div>
+    <div ref={editorRef} className="admin-rich-content" contentEditable suppressContentEditableWarning role="textbox" aria-multiline="true" data-placeholder={placeholder} onInput={(event) => onChange(event.currentTarget.innerHTML)} />
+    <small className="admin-rich-help">Select text to format it. Changes are saved with the product.</small>
+  </div>;
+}
+\nexport function meta() {
   return [{ title: "Product Admin | Punjab Pansar" }, { name: "robots", content: "noindex, nofollow" }];
 }
 
@@ -153,7 +184,7 @@ export default function AdminRoute() {
     <div className="admin-main">
       <div className="admin-intro"><div><span className="admin-kicker">CATALOG MANAGEMENT</span><h1>Add Product</h1><p>Create a product listing and publish it to your Punjab Pansar storefront.</p>{session?.email && <p className="admin-account">Signed in as {session.email}</p>}</div><Link className="admin-add-product-button" to="/admin">← Manage Products</Link></div>
       {notice && <div className="admin-notice" role="status">{notice}<button onClick={() => setNotice("")} aria-label="Dismiss notice"><IconX size={16}/></button></div>}
-      <style>{`.admin-layout.admin-add-only{grid-template-columns:minmax(0,1fr)}.admin-layout.admin-add-only>.admin-list-card{display:none}.admin-bundle-settings{margin:22px 0;padding:20px;border:1px solid #d9e5dc;border-radius:14px;background:#f7faf7}.admin-bundle-toggle{display:flex;gap:10px;align-items:center;font-weight:700;margin:16px 0}.admin-bundle-fields{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}@media(max-width:700px){.admin-bundle-fields{grid-template-columns:1fr}}.admin-add-product-button{display:inline-flex;align-items:center;justify-content:center;gap:8px;padding:12px 18px;border-radius:10px;background:#234f35;color:#fff;text-decoration:none;font-weight:700}`}</style><div className="admin-layout admin-add-only">
+      <style>{` .admin-rich-editor{border:1px solid #cfd9d1;border-radius:10px;overflow:hidden;background:#fff}.admin-rich-toolbar{display:flex;flex-wrap:wrap;gap:5px;padding:9px;border-bottom:1px solid #dce5de;background:#f5f8f5}.admin-rich-toolbar button{border:1px solid #d4ded6;background:#fff;color:#244b32;border-radius:6px;padding:6px 9px;font-size:12px;font-weight:650;cursor:pointer}.admin-rich-toolbar button:hover{background:#e8f0e9}.admin-rich-color{display:flex;align-items:center;gap:4px;padding:3px 7px;border:1px solid #d4ded6;border-radius:6px;background:#fff;font-size:12px}.admin-rich-color input{width:22px;height:22px;padding:0;border:0;background:transparent}.admin-rich-content{min-height:230px;padding:16px;outline:none;line-height:1.7;color:#26352a}.admin-rich-content:empty:before{content:attr(data-placeholder);color:#98a49a;pointer-events:none}.admin-rich-content h1{font-size:1.8em;font-weight:750}.admin-rich-content h2{font-size:1.45em;font-weight:700}.admin-rich-content h3{font-size:1.2em;font-weight:700}.admin-rich-content ul,.admin-rich-content ol{padding-left:25px;list-style:initial}.admin-rich-content ol{list-style:decimal}.admin-rich-help{display:block;padding:0 14px 11px;color:#718075}.admin-layout.admin-add-only{grid-template-columns:minmax(0,1fr)}.admin-layout.admin-add-only>.admin-list-card{display:none}.admin-bundle-settings{margin:22px 0;padding:20px;border:1px solid #d9e5dc;border-radius:14px;background:#f7faf7}.admin-bundle-toggle{display:flex;gap:10px;align-items:center;font-weight:700;margin:16px 0}.admin-bundle-fields{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}@media(max-width:700px){.admin-bundle-fields{grid-template-columns:1fr}}.admin-add-product-button{display:inline-flex;align-items:center;justify-content:center;gap:8px;padding:12px 18px;border-radius:10px;background:#234f35;color:#fff;text-decoration:none;font-weight:700}`}</style><div className="admin-layout admin-add-only">
         <section className="admin-form-card" id="product-form"><div className="admin-card-heading"><div><span className="admin-kicker">{editingId ? "EDIT LISTING" : "NEW LISTING"}</span><h2>{editingId ? "Update product" : "Add a product"}</h2></div>{editingId && <button className="admin-cancel" onClick={resetDraft}>Cancel</button>}</div>
           <form onSubmit={saveProduct}>
             <label className="admin-field">Product name<input required minLength={2} maxLength={120} value={draft.name} onChange={(event) => setDraft({ ...draft, name: event.target.value })} placeholder="e.g. Sidr Honey 500g"/></label>
@@ -165,7 +196,7 @@ export default function AdminRoute() {
             <section className="admin-bundle-settings"><div className="admin-detail-settings-heading"><span className="admin-kicker">VOLUME DISCOUNTS</span><h3>Buy More, Save More</h3><p>Enable this section to show bundle offers on this product page. Enter the final total price for each bundle; crossed-out totals and savings are calculated automatically from the regular product price.</p></div><label className="admin-bundle-toggle"><input type="checkbox" checked={draft.bundleEnabled} onChange={(event) => setDraft({ ...draft, bundleEnabled: event.target.checked })}/> Show Buy More, Save More on product page</label>{draft.bundleEnabled && <div className="admin-bundle-fields"><label className="admin-field">Buy 1 — final total price (PKR)<input type="number" min="1" step="1" value={draft.buyOnePrice} onChange={(event) => setDraft({ ...draft, buyOnePrice: event.target.value })} placeholder={draft.price || "3000"}/><small>Regular price. Leave empty to use the product price.</small></label><label className="admin-field">Buy 2 — final total price (PKR)<input type="number" min="1" step="1" value={draft.buyTwoPrice} onChange={(event) => setDraft({ ...draft, buyTwoPrice: event.target.value })} placeholder="e.g. 5400"/><small>Original total is regular price × 2.</small></label><label className="admin-field">Buy 3 — final total price (PKR)<input type="number" min="1" step="1" value={draft.buyThreePrice} onChange={(event) => setDraft({ ...draft, buyThreePrice: event.target.value })} placeholder="e.g. 7200"/><small>Original total is regular price × 3.</small></label></div>}</section>
             <div className="admin-detail-settings"><div className="admin-detail-settings-heading"><span className="admin-kicker">PRODUCT PAGE CONTENT</span><h3>Detailed product page settings</h3><p>Fill in the information for this product. Leave a field empty if it does not apply.</p></div>
             <label className="admin-field">Short subtitle<input maxLength={180} value={draft.subtitle} onChange={(event) => setDraft({ ...draft, subtitle: event.target.value })} placeholder="A short line under the product name"/></label>
-            <label className="admin-field">Product overview<textarea maxLength={5000} rows={5} value={draft.description} onChange={(event) => setDraft({ ...draft, description: event.target.value })} placeholder="Detailed product description and overview"/></label>
+            <div className="admin-field"><span>Product overview</span><RichTextEditor value={draft.description} onChange={(value) => setDraft((current) => ({ ...current, description: value }))} placeholder="Write a detailed product description and overview…"/></div>
             <label className="admin-field">Product highlights <small>(one per line)</small><textarea maxLength={3000} rows={4} value={draft.highlights} onChange={(event) => setDraft({ ...draft, highlights: event.target.value })} placeholder={"Naturally selected\nCarefully packed\nQuality checked"}/></label>
             <label className="admin-field">Benefits <small>(one per line)</small><textarea maxLength={4000} rows={5} value={draft.benefits} onChange={(event) => setDraft({ ...draft, benefits: event.target.value })} placeholder="Add product benefits. Only include claims supported by your product information."/></label>
             <label className="admin-field">How to use<textarea maxLength={2500} rows={4} value={draft.howToUse} onChange={(event) => setDraft({ ...draft, howToUse: event.target.value })} placeholder="Usage instructions"/></label>
