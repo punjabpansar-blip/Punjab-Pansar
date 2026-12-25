@@ -30,7 +30,7 @@ function safeProductHtml(input: string) {
     .replace(/\s+(src|srcdoc|style)\s*=\s*("[^"]*"|'[^']*'|[^\s>]+)/gi, "")
     .replace(/href\s*=\s*("([^"]*)"|'([^']*)'|([^\s>]+))/gi, (_match, _whole, doubleQuoted, singleQuoted, bare) => {
       const href = String(doubleQuoted ?? singleQuoted ?? bare ?? "").trim();
-      return /^(https?:\/\/|mailto:)/i.test(href) ? \`href="\${href.replace(/"/g, "&quot;")}" target="_blank" rel="noopener noreferrer"\` : "";
+      return /^(https?:\\/\\/|mailto:)/i.test(href) ? 'href="' + href.replace(/"/g, "&quot;") + '" target="_blank" rel="noopener noreferrer"' : "";
     })
     .replace(/<(?!\/?(?:p|br|strong|b|em|i|u|s|ul|ol|li|h2|h3|h4|a|blockquote)\b)[^>]*>/gi, "");
 }
