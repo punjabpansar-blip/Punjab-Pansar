@@ -676,3 +676,54 @@ footer { background:#24392a; color:#d3ded0; padding:60px 5% 0; }.footer-grid { m
 @media(max-width:560px){
   .detail-purchase-promise{padding:16px 5%;}
 }
+
+
+/* Delivery information checkout layout — matched to supplied Punjab Pansar reference */
+.detail-cod-order.pp-delivery-layout{display:grid}
+.detail-cod-order{background:#fff;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:30px;align-items:start;margin:0 -5.55%;padding:0 5.55% 48px}
+.pp-delivery-form{box-sizing:border-box;width:100%;max-width:none;margin:0;padding:28px 28px 26px;border:2px solid #24543e;border-radius:20px;background:#fff;box-shadow:0 12px 28px rgba(27,63,43,.06)}
+.pp-checkout-steps{display:grid;grid-template-columns:1fr 1fr 1fr;align-items:center;gap:8px;margin:0 0 23px;color:#7d857d;text-align:center;font-size:11px}
+.pp-checkout-steps span{padding-top:10px;border-top:3px solid #e3e5e2;white-space:nowrap}
+.pp-checkout-steps span.active{border-color:#20543b;color:#234b35;font-weight:750}
+.pp-checkout-steps i{display:none}
+.pp-delivery-form>label{display:block;margin:0 0 14px;color:#1f2922;font-size:13px;font-weight:550}
+.pp-delivery-form input:not([type=checkbox]),.pp-delivery-form textarea{display:block;box-sizing:border-box;width:100%;min-height:47px;margin-top:7px;padding:11px 13px;border:1px solid #d2d5d2;border-radius:11px;background:#fff;color:#25332a;font:400 14px 'Inter Variable',sans-serif;outline:none}
+.pp-delivery-form textarea{min-height:70px;resize:vertical}
+.pp-delivery-form input:focus,.pp-delivery-form textarea:focus{border-color:#376b4c;box-shadow:0 0 0 3px rgba(55,107,76,.1)}
+.pp-checkout-city-qty{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.pp-checkout-city-qty label{display:block;margin:0 0 14px;color:#1f2922;font-size:13px;font-weight:550}
+.pp-checkout-city-qty input{text-align:left}
+.pp-checkout-city-qty label:last-child input{text-align:center}
+.pp-gift-box{display:grid!important;grid-template-columns:24px minmax(0,1fr) auto;align-items:center;gap:10px;margin:12px 0 10px!important;padding:13px 12px;border:2px dashed #285c43;border-radius:12px;background:#eaf0ec}
+.pp-gift-box input[type=checkbox]{width:19px;height:19px;accent-color:#20543b}
+.pp-gift-box span b,.pp-gift-box span small{display:block}
+.pp-gift-box span b{font-size:13px;font-weight:800}
+.pp-gift-box span small{margin-top:4px;color:#4f5b53;font-size:12px;font-weight:400;line-height:1.5}
+.pp-gift-box strong{color:#d6a51e;font-size:13px;white-space:nowrap}
+.pp-discount-entry{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px;margin:10px 0 13px}
+.pp-discount-entry input{min-width:0;min-height:43px;padding:10px 12px;border:1px solid #d5d8d5;border-radius:10px;font:400 13px 'Inter Variable',sans-serif}
+.pp-discount-entry button{min-width:72px;padding:0 14px;border:0;border-radius:10px;background:#202820;color:#fff;font-size:12px;font-weight:750}
+.pp-discount-notice{margin:4px 0 10px;color:#9b4b32;font-size:11px;line-height:1.5}
+.pp-order-total{margin:13px 0 14px;padding:14px 14px 12px;border-radius:14px;background:#f6f6f1;color:#26332a}
+.pp-order-total>div{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:5px 0;font-size:13px}
+.pp-order-total>div strong{color:#20543b}
+.pp-order-total .pp-order-grand-total{margin-top:6px;padding-top:11px;border-top:1px solid #e4e4dc;font-size:15px;font-weight:850}
+.pp-order-total>p{margin:7px 0 0;color:#285a3e;text-align:center;font-size:12px;font-weight:750}
+.pp-confirm-order{width:100%;min-height:54px;margin-top:0;border:0;border-radius:12px;background:#174d35;color:#fff;font-size:15px;font-weight:850;box-shadow:0 8px 16px rgba(23,77,53,.18)}
+.pp-confirm-order:disabled{opacity:.65}
+.pp-secure-note{display:block;margin-top:12px;color:#828a82;text-align:center;font-size:11px}
+.pp-delivery-benefits{display:grid;gap:14px}
+.pp-delivery-benefits article{display:flex;align-items:center;gap:14px;min-height:88px;padding:15px 18px;border:1px solid #e2e4e1;border-radius:17px;background:#fff}
+.pp-delivery-benefits article>span{display:grid;flex:0 0 52px;width:52px;height:52px;place-items:center;border-radius:15px;background:#edf1ed;font-size:24px}
+.pp-delivery-benefits article b{display:block;color:#202a23;font-size:15px;font-weight:800}
+.pp-delivery-benefits article p{margin:5px 0 0;color:#7d847e;font-size:13px;line-height:1.45}
+@media(max-width:760px){
+ .detail-cod-order{grid-template-columns:1fr;gap:18px;padding:0 5.55% 34px}
+ .pp-delivery-form{padding:20px 17px 18px;border-radius:17px}
+ .pp-delivery-benefits{gap:10px}
+ .pp-delivery-benefits article{min-height:76px;padding:12px 14px}
+ .pp-delivery-benefits article>span{flex-basis:46px;width:46px;height:46px;font-size:21px}
+ .pp-delivery-benefits article b{font-size:14px}
+ .pp-delivery-benefits article p{font-size:12px}
+}
+@media(max-width:420px){.pp-checkout-steps{font-size:10px;gap:4px}.pp-delivery-form{padding:17px 13px}.pp-gift-box{grid-template-columns:21px minmax(0,1fr) auto;gap:7px}.pp-gift-box span b{font-size:12px}.pp-gift-box span small{font-size:11px}}
