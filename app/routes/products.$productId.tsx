@@ -131,7 +131,7 @@ export default function ProductDetailRoute() {
               <div><span>🚚</span><b>Free Delivery above ₨2,500</b></div>
               <div><span>↩️</span><b>Money-Back Guarantee</b></div>
             </section>
-        <section id="description" className="detail-description"><div className="detail-section-label">PUNJAB PANSAR · PRODUCT DETAILS</div><h2>About this product</h2>{content?.description ? <p>{content.description}</p> : null}{content?.highlights.length ? <div className="detail-admin-highlights" dangerouslySetInnerHTML={{ __html: safeProductHtml(content.highlightsHtml || content.highlights.map((item) => `<p>${String(item).replace(/[&<>"]/g, (char) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", "\\"": "&quot;" }[char] as string))}</p>`).join("")) }} /> : null}</section>
+        <section id="description" className="detail-description"><div className="detail-section-label">PUNJAB PANSAR · PRODUCT DETAILS</div><h2>About this product</h2>{content?.description ? <p>{content.description}</p> : null}{(content?.highlightsHtml || content?.highlights.length) ? <div className="detail-admin-highlights" dangerouslySetInnerHTML={{ __html: safeProductHtml(content.highlightsHtml || content.highlights.map((item) => `<p>${String(item).replace(/[&<>"]/g, (char) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", "\"": "&quot;" }[char] as string))}</p>`).join("")) }} /> : null}</section>
         
         <section className="detail-benefit-band" aria-label="Shopping benefits">
           <div><span>✦</span><b>100% carefully selected</b><small>Quality-focused product selection</small></div>
