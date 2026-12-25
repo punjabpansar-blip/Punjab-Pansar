@@ -49,13 +49,42 @@ const imageFor = (category: string) => category === "Honey"
 
 function RichTextEditor({ value, onChange }: { value: string; onChange: (value: string) => void }) {
   const editorRef = useRef<HTMLDivElement>(null);
+  const selectionRef = useRef<Range | null>(null);
   useEffect(() => {
     if (editorRef.current && editorRef.current.innerHTML !== value) editorRef.current.innerHTML = value;
   }, [value]);
+  const saveSelection = () => {
+    const selection = window.getSelection();
+    if (selection?.rangeCount && editorRef.current?.contains(selection.anchorNode)) {
+      selectionRef.current = selection.getRangeAt(0).cloneRange();
+    }
+  };
   const run = (command: string, argument?: string) => {
     editorRef.current?.focus();
+    if (selectionRef.current) {
+      const selection = window.getSelection();
+      selection?.removeAllRanges();
+      selection?.addRange(selectionRef.current);
+    }
     document.execCommand(command, false, argument);
-    if (editorRef.current) onChange(editorRef.current.innerHTML);
+    if (editorRef.current) {
+      onChange(editorRef.current.innerHTML);
+      saveSelection();
+    }
+  };
+  const applyFontSize = (size: string) => {
+    if (!size) return;
+    run("fontSize", "7");
+    editorRef.current?.querySelectorAll('font[size="7"]').forEach((font) => {
+      const span = document.createElement("span");
+      span.style.fontSize = size;
+      span.innerHTML = font.innerHTML;
+      font.replaceWith(span);
+    });
+    if (editorRef.current) {
+      onChange(editorRef.current.innerHTML);
+      saveSelection();
+    }
   };
   const tools = [
     ["Bold", "bold", "B"], ["Italic", "italic", "I"], ["Underline", "underline", "U"],
@@ -69,11 +98,17 @@ function RichTextEditor({ value, onChange }: { value: string; onChange: (value: 
   return <div className="admin-rich-editor">
     <div className="admin-rich-toolbar" role="toolbar" aria-label="Product content formatting">
       {tools.map(([label, command, caption]) => <button key={label} type="button" title={label} aria-label={label} onMouseDown={(event) => event.preventDefault()} onClick={() => run(command, command === "formatBlock" ? caption.toLowerCase() : undefined)}>{caption}</button>)}
+      <label className="admin-font-size-control" title="Change selected text size">Font size
+        <select aria-label="Font size" defaultValue="" onMouseDown={saveSelection} onChange={(event) => { applyFontSize(event.currentTarget.value); event.currentTarget.value = ""; }}>
+          <option value="" disabled>Size</option>
+          <option value="12px">12 px</option><option value="14px">14 px</option><option value="16px">16 px</option><option value="18px">18 px</option><option value="20px">20 px</option><option value="24px">24 px</option><option value="28px">28 px</option><option value="32px">32 px</option><option value="36px">36 px</option><option value="48px">48 px</option>
+        </select>
+      </label>
       <button type="button" title="Text color" onMouseDown={(event) => event.preventDefault()} onClick={() => { const color = window.prompt("Enter text color (e.g. #245238)"); if (color && /^#[0-9a-f]{6}$/i.test(color)) run("foreColor", color); }}>Text color</button>
       <button type="button" title="Highlight color" onMouseDown={(event) => event.preventDefault()} onClick={() => { const color = window.prompt("Enter highlight color (e.g. #fff2a8)"); if (color && /^#[0-9a-f]{6}$/i.test(color)) run("hiliteColor", color); }}>Highlight</button>
       <button type="button" title="Insert link" onMouseDown={(event) => event.preventDefault()} onClick={() => { const url = window.prompt("Enter link URL (https://…)"); if (url && /^https?:\/\//i.test(url)) run("createLink", url); }}>Link</button>
     </div>
-    <div ref={editorRef} className="admin-rich-content" contentEditable suppressContentEditableWarning role="textbox" aria-label="Product content editor" aria-multiline="true" data-placeholder="Write any product information here. Select text to format it…" onInput={(event) => onChange(event.currentTarget.innerHTML)} />
+    <div ref={editorRef} className="admin-rich-content" contentEditable suppressContentEditableWarning role="textbox" aria-label="Product content editor" aria-multiline="true" data-placeholder="Write any product information here. Select text to format it…" onMouseUp={saveSelection} onKeyUp={saveSelection} onInput={(event) => { onChange(event.currentTarget.innerHTML); saveSelection(); }} />
     <small className="admin-rich-help">Format your content freely. Changes are saved with the product and displayed on its product page.</small>
   </div>;
 }
@@ -184,7 +219,7 @@ export default function AdminRoute() {
     <div className="admin-main">
       <div className="admin-intro"><div><span className="admin-kicker">CATALOG MANAGEMENT</span><h1>Add Product</h1><p>Create a product listing and publish it to your Punjab Pansar storefront.</p>{session?.email && <p className="admin-account">Signed in as {session.email}</p>}</div><Link className="admin-add-product-button" to="/admin">← Manage Products</Link></div>
       {notice && <div className="admin-notice" role="status">{notice}<button onClick={() => setNotice("")} aria-label="Dismiss notice"><IconX size={16}/></button></div>}
-      <style>{`.admin-layout.admin-add-only{grid-template-columns:minmax(0,1fr)}.admin-layout.admin-add-only>.admin-list-card{display:none}.admin-bundle-settings{margin:22px 0;padding:20px;border:1px solid #d9e5dc;border-radius:14px;background:#f7faf7}.admin-bundle-toggle{display:flex;gap:10px;align-items:center;font-weight:700;margin:16px 0}.admin-bundle-fields{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}@media(max-width:700px){.admin-bundle-fields{grid-template-columns:1fr}}.admin-rich-editor{margin:10px 0 22px;border:1px solid #cfd9d1;border-radius:12px;overflow:hidden;background:#fff}.admin-rich-toolbar{display:flex;flex-wrap:wrap;gap:6px;padding:10px;border-bottom:1px solid #e1e8e2;background:#f6f8f6}.admin-rich-toolbar button{min-width:36px;padding:7px 9px;border:1px solid #d5ded6;border-radius:7px;background:#fff;color:#244a32;font-weight:700;cursor:pointer}.admin-rich-toolbar button:hover{background:#e8f0e9}.admin-rich-content{min-height:220px;padding:16px;outline:none;line-height:1.65;color:#26352b}.admin-rich-content:empty:before{content:attr(data-placeholder);color:#8b978e;pointer-events:none}.admin-rich-content h1{font-size:1.8rem;font-weight:750;margin:16px 0 10px}.admin-rich-content h2{font-size:1.45rem;font-weight:700;margin:14px 0 8px}.admin-rich-content h3{font-size:1.2rem;font-weight:700;margin:12px 0 6px}.admin-rich-content ul,.admin-rich-content ol{padding-left:26px;list-style:revert}.admin-rich-help{display:block;padding:0 16px 12px;color:#68766c}.admin-add-product-button{display:inline-flex;align-items:center;justify-content:center;gap:8px;padding:12px 18px;border-radius:10px;background:#234f35;color:#fff;text-decoration:none;font-weight:700}`}</style><div className="admin-layout admin-add-only">
+      <style>{`.admin-layout.admin-add-only{grid-template-columns:minmax(0,1fr)}.admin-layout.admin-add-only>.admin-list-card{display:none}.admin-bundle-settings{margin:22px 0;padding:20px;border:1px solid #d9e5dc;border-radius:14px;background:#f7faf7}.admin-bundle-toggle{display:flex;gap:10px;align-items:center;font-weight:700;margin:16px 0}.admin-bundle-fields{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}@media(max-width:700px){.admin-bundle-fields{grid-template-columns:1fr}}.admin-rich-editor{margin:10px 0 22px;border:1px solid #cfd9d1;border-radius:12px;overflow:hidden;background:#fff}.admin-rich-toolbar{display:flex;flex-wrap:wrap;gap:6px;padding:10px;border-bottom:1px solid #e1e8e2;background:#f6f8f6}.admin-rich-toolbar button{min-width:36px;padding:7px 9px;border:1px solid #d5ded6;border-radius:7px;background:#fff;color:#244a32;font-weight:700;cursor:pointer}.admin-rich-toolbar button:hover{background:#e8f0e9}.admin-font-size-control{display:inline-flex;align-items:center;gap:5px;padding:0 5px;color:#244a32;font-size:12px;font-weight:700}.admin-font-size-control select{max-width:92px;padding:7px 5px;border:1px solid #d5ded6;border-radius:7px;background:#fff;color:#244a32}.admin-rich-content{min-height:220px;padding:16px;outline:none;line-height:1.65;color:#26352b}.admin-rich-content:empty:before{content:attr(data-placeholder);color:#8b978e;pointer-events:none}.admin-rich-content h1{font-size:1.8rem;font-weight:750;margin:16px 0 10px}.admin-rich-content h2{font-size:1.45rem;font-weight:700;margin:14px 0 8px}.admin-rich-content h3{font-size:1.2rem;font-weight:700;margin:12px 0 6px}.admin-rich-content ul,.admin-rich-content ol{padding-left:26px;list-style:revert}.admin-rich-help{display:block;padding:0 16px 12px;color:#68766c}.admin-add-product-button{display:inline-flex;align-items:center;justify-content:center;gap:8px;padding:12px 18px;border-radius:10px;background:#234f35;color:#fff;text-decoration:none;font-weight:700}`}</style><div className="admin-layout admin-add-only">
         <section className="admin-form-card" id="product-form"><div className="admin-card-heading"><div><span className="admin-kicker">{editingId ? "EDIT LISTING" : "NEW LISTING"}</span><h2>{editingId ? "Update product" : "Add a product"}</h2></div>{editingId && <button className="admin-cancel" onClick={resetDraft}>Cancel</button>}</div>
           <form onSubmit={saveProduct}>
             <label className="admin-field">Product name<input required minLength={2} maxLength={120} value={draft.name} onChange={(event) => setDraft({ ...draft, name: event.target.value })} placeholder="e.g. Sidr Honey 500g"/></label>
