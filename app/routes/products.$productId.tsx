@@ -154,6 +154,7 @@ export default function ProductDetailRoute() {
             {orderNotice && <p className="detail-form-notice" role="status">{orderNotice}</p>}
           </form>
           <aside className="pp-delivery-benefits">
+            <div className="pp-delivery-product-image"><img src={image} alt={product.name}/></div>
             <article><span>💵</span><div><b>No Advance Payment</b><p>Pay cash only when the parcel reaches your door.</p></div></article>
             <article><span>📦</span><div><b>Check Before You Pay</b><p>📦 Open &amp; check your parcel before you pay</p></div></article>
             <article><span>🚚</span><div><b>Fast Delivery</b><p>Nationwide delivery through trusted couriers.</p></div></article>
