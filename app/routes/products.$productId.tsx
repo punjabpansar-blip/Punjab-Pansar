@@ -24,15 +24,15 @@ function readProductContent(raw: string): ProductContent {
 }
 function safeProductHtml(input: string) {
   return input
-    .replace(/<(script|style|iframe|object|embed|form)[^>]*>[\\s\\S]*?<\\/\\1\\s*>/gi, "")
-    .replace(/<(script|style|iframe|object|embed|form)[^>]*\\/?\s*>/gi, "")
-    .replace(/\\s+on[a-z]+\\s*=\\s*("[^"]*"|'[^']*'|[^\\s>]+)/gi, "")
-    .replace(/\\s+(src|srcdoc|style)\\s*=\\s*("[^"]*"|'[^']*'|[^\\s>]+)/gi, "")
-    .replace(/href\\s*=\\s*("([^"]*)"|'([^']*)'|([^\\s>]+))/gi, (_match, _whole, doubleQuoted, singleQuoted, bare) => {
+    .replace(/<(script|style|iframe|object|embed|form)[^>]*>[\s\S]*?<\/\1\s*>/gi, "")
+    .replace(/<(script|style|iframe|object|embed|form)[^>]*\/?\s*>/gi, "")
+    .replace(/\s+on[a-z]+\s*=\s*("[^"]*"|'[^']*'|[^\s>]+)/gi, "")
+    .replace(/\s+(src|srcdoc|style)\s*=\s*("[^"]*"|'[^']*'|[^\s>]+)/gi, "")
+    .replace(/href\s*=\s*("([^"]*)"|'([^']*)'|([^\s>]+))/gi, (_match, _whole, doubleQuoted, singleQuoted, bare) => {
       const href = String(doubleQuoted ?? singleQuoted ?? bare ?? "").trim();
-      return /^(https?:\\/\\/|mailto:)/i.test(href) ? `href="${href.replace(/"/g, "&quot;")}" target="_blank" rel="noopener noreferrer"` : "";
+      return /^(https?:\/\/|mailto:)/i.test(href) ? \`href="\${href.replace(/"/g, "&quot;")}" target="_blank" rel="noopener noreferrer"\` : "";
     })
-    .replace(/<(?!\\/?(?:p|br|strong|b|em|i|u|s|ul|ol|li|h2|h3|h4|a|blockquote)\\b)[^>]*>/gi, "");
+    .replace(/<(?!\/?(?:p|br|strong|b|em|i|u|s|ul|ol|li|h2|h3|h4|a|blockquote)\b)[^>]*>/gi, "");
 }
 
 const shopCategory = (category: string) => category === "Berries" ? "Dried Berries" : category === "Herbs & Seeds" ? "Herbs" : category === "Herbal Tea" ? "Herbal" : category === "Wellness" ? "Supplements" : category;
