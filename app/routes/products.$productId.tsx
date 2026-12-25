@@ -6,13 +6,13 @@ import { useActionMutation, useActionQuery, useSession } from "@agent-native/cor
 import { IconArrowLeft, IconArrowRight, IconCheck, IconChevronDown, IconLeaf, IconMinus, IconPlus, IconShieldCheck, IconShoppingBag, IconTruckDelivery } from "@tabler/icons-react";
 
 const money = (value: number) => `Rs. ${value.toLocaleString("en-PK")}`;
-type ProductContent = { description: string; subtitle: string; highlights: string[]; benefits: string[]; howToUse: string; ingredients: string; storage: string; precautions: string; faq: { question: string; answer: string }[]; bundleOffers: { enabled: boolean; prices: Record<number, number | null> } };
+type ProductContent = { description: string; subtitle: string; highlights: string[]; highlightsHtml: string; benefits: string[]; howToUse: string; ingredients: string; storage: string; precautions: string; faq: { question: string; answer: string }[]; bundleOffers: { enabled: boolean; prices: Record<number, number | null> } };
 function readProductContent(raw: string): ProductContent {
   try {
     const value = JSON.parse(raw);
     if (value && typeof value === "object" && value.version === 1) return {
       description: String(value.description ?? ""), subtitle: String(value.subtitle ?? ""),
-      highlights: Array.isArray(value.highlights) ? value.highlights : [],
+      highlights: Array.isArray(value.highlights) ? value.highlights : [], highlightsHtml: typeof value.highlightsHtml === "string" ? value.highlightsHtml : "",
       benefits: Array.isArray(value.benefits) ? value.benefits : [],
       howToUse: String(value.howToUse ?? ""), ingredients: String(value.ingredients ?? ""),
       storage: String(value.storage ?? ""), precautions: String(value.precautions ?? ""),
@@ -20,8 +20,21 @@ function readProductContent(raw: string): ProductContent {
       bundleOffers: { enabled: Boolean(value.bundleOffers?.enabled), prices: { 1: value.bundleOffers?.prices?.[1] == null ? null : Number(value.bundleOffers.prices[1]), 2: value.bundleOffers?.prices?.[2] == null ? null : Number(value.bundleOffers.prices[2]), 3: value.bundleOffers?.prices?.[3] == null ? null : Number(value.bundleOffers.prices[3]) } },
     };
   } catch {}
-  return { description: raw, subtitle: "", highlights: [], benefits: [], howToUse: "", ingredients: "", storage: "", precautions: "", faq: [], bundleOffers: { enabled: false, prices: { 1: null, 2: null, 3: null } } };
+  return { description: raw, subtitle: "", highlights: [], highlightsHtml: "", benefits: [], howToUse: "", ingredients: "", storage: "", precautions: "", faq: [], bundleOffers: { enabled: false, prices: { 1: null, 2: null, 3: null } } };
 }
+function safeProductHtml(input: string) {
+  return input
+    .replace(/<(script|style|iframe|object|embed|form)[^>]*>[\\s\\S]*?<\\/\\1\\s*>/gi, "")
+    .replace(/<(script|style|iframe|object|embed|form)[^>]*\\/?\s*>/gi, "")
+    .replace(/\\s+on[a-z]+\\s*=\\s*("[^"]*"|'[^']*'|[^\\s>]+)/gi, "")
+    .replace(/\\s+(src|srcdoc|style)\\s*=\\s*("[^"]*"|'[^']*'|[^\\s>]+)/gi, "")
+    .replace(/href\\s*=\\s*("([^"]*)"|'([^']*)'|([^\\s>]+))/gi, (_match, _whole, doubleQuoted, singleQuoted, bare) => {
+      const href = String(doubleQuoted ?? singleQuoted ?? bare ?? "").trim();
+      return /^(https?:\\/\\/|mailto:)/i.test(href) ? `href="${href.replace(/"/g, "&quot;")}" target="_blank" rel="noopener noreferrer"` : "";
+    })
+    .replace(/<(?!\\/?(?:p|br|strong|b|em|i|u|s|ul|ol|li|h2|h3|h4|a|blockquote)\\b)[^>]*>/gi, "");
+}
+
 const shopCategory = (category: string) => category === "Berries" ? "Dried Berries" : category === "Herbs & Seeds" ? "Herbs" : category === "Herbal Tea" ? "Herbal" : category === "Wellness" ? "Supplements" : category;
 const categoryImage: Record<string, string> = {
   Honey: "https://images.pexels.com/photos/9228574/pexels-photo-9228574.jpeg",
@@ -117,7 +130,7 @@ export default function ProductDetailRoute() {
               <div><span>🚚</span><b>Free Delivery above ₨2,500</b></div>
               <div><span>↩️</span><b>Money-Back Guarantee</b></div>
             </section>
-        <section id="description" className="detail-description"><div className="detail-section-label">PUNJAB PANSAR · PRODUCT DETAILS</div><h2>About this product</h2>{content?.description ? <p>{content.description}</p> : null}{content?.highlights.length ? <div className="detail-admin-highlights"><h3>Product Highlights</h3><ul>{content.highlights.map((item, index) => <li key={index}>{item}</li>)}</ul></div> : null}</section>
+        <section id="description" className="detail-description"><div className="detail-section-label">PUNJAB PANSAR · PRODUCT DETAILS</div><h2>About this product</h2>{content?.description ? <p>{content.description}</p> : null}{content?.highlights.length ? <div className="detail-admin-highlights" dangerouslySetInnerHTML={{ __html: safeProductHtml(content.highlightsHtml || content.highlights.map((item) => `<p>${String(item).replace(/[&<>"]/g, (char) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", "\\"": "&quot;" }[char] as string))}</p>`).join("")) }} /> : null}</section>
         
         <section className="detail-benefit-band" aria-label="Shopping benefits">
           <div><span>✦</span><b>100% carefully selected</b><small>Quality-focused product selection</small></div>
