@@ -290,7 +290,7 @@
 .announcement strong { font-size:10px; letter-spacing:.02em; color:#33412f; }
 .store-header { max-width:1440px; height:100px; margin:auto; padding:0 5%; display:flex; align-items:center; gap:6%; }
 .brand { display:flex; align-items:center; text-align:left; color:#2e482d; min-width:210px; }
-.brand-logo { display:block; width:190px; height:76px; max-width:100%; object-fit:contain; object-position:left center; }
+.brand-logo { display:block; flex:0 0 70px; width:70px; height:70px; max-width:100%; object-fit:contain; object-position:center; margin-right:12px; }
 .brand-mark { width:46px; height:46px; margin-right:11px; border:1px solid #81986c; border-radius:50%; display:grid; place-items:center; color:#657f52; }
 .brand-name { display:flex; flex-direction:column; align-items:flex-start; }.brand-top,.brand-bottom,.brand-name small { display:block; line-height:1; }.brand-top { color:#2e482d; font-family:Georgia,serif; font-size:24px; font-weight:600; letter-spacing:.08em; }.brand-bottom { color:#7b9164; font-family:Arial,sans-serif; font-size:9px; font-weight:700; letter-spacing:.24em; margin:3px 0 0 2px; }.brand-name small { color:#7d8877; font-size:7px; letter-spacing:.2em; margin:5px 0 0 2px; }
 .search-box { border:1px solid #e5e8e2; height:46px; flex:1; display:flex; align-items:center; color:#778174; padding-left:16px; max-width:590px; }.search-box input,.mobile-search input { border:0; outline:0; flex:1; min-width:0; font-size:12px; padding:0 12px; background:transparent; }.search-box button { align-self:stretch; background:#3e5c38; color:white; padding:0 27px; font-size:10px; font-weight:700; letter-spacing:.09em; }
