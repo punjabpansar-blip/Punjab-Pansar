@@ -1,12 +1,12 @@
 import { useActionMutation, useActionQuery, useSession } from "@agent-native/core/client/hooks";
 import { IconArrowLeft, IconEdit, IconPackage, IconPlus, IconSearch, IconTrash, IconUpload, IconX } from "@tabler/icons-react";
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { useNavigate, useSearchParams } from "react-router";
 import type { FormEvent } from "react";
 import { Link } from "react-router";
 
 const categories = ["Herbs", "Dried Berries", "Dates", "Supplements", "Seeds", "Herbal", "Honey", "Capsules", "Oils", "Dry Fruits", "Hair Care", "Herbs & Seeds", "Herbal Tea", "Berries", "Wellness", "Brows"];
-const emptyDraft = { name: "", category: "Herbs & Seeds", price: "", originalPrice: "", image: "", badge: "", description: "", subtitle: "", highlights: "", benefits: "", howToUse: "", ingredients: "", storage: "", precautions: "", faq: "", bundleEnabled: false, buyOnePrice: "", buyTwoPrice: "", buyThreePrice: "" };
+const emptyDraft = { name: "", category: "Herbs & Seeds", price: "", originalPrice: "", image: "", badge: "", description: "", subtitle: "", highlightsHtml: "", benefits: "", howToUse: "", ingredients: "", storage: "", precautions: "", faq: "", bundleEnabled: false, buyOnePrice: "", buyTwoPrice: "", buyThreePrice: "" };
 type AdminProduct = { id: string; name: string; category: string; price: number; originalPrice: number | null; image: string; badge: string | null; description: string };
 type ProductInput = Omit<AdminProduct, "id">;
 const money = (value: number) => `Rs. ${value.toLocaleString("en-PK")}`;
@@ -15,7 +15,7 @@ function readProductContent(raw: string) {
     const value = JSON.parse(raw);
     if (value && typeof value === "object" && value.version === 1) return {
       description: String(value.description ?? ""), subtitle: String(value.subtitle ?? ""),
-      highlights: Array.isArray(value.highlights) ? value.highlights.join("\n") : "",
+      highlightsHtml: typeof value.highlightsHtml === "string" ? value.highlightsHtml : Array.isArray(value.highlights) ? value.highlights.map((item: string) => `<p>${String(item).replace(/[&<>"]/g, (char) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", "\"": "&quot;" }[char] as string))}</p>`).join("") : "",
       benefits: Array.isArray(value.benefits) ? value.benefits.join("\n") : "",
       howToUse: String(value.howToUse ?? ""), ingredients: String(value.ingredients ?? ""),
       storage: String(value.storage ?? ""), precautions: String(value.precautions ?? ""),
@@ -26,13 +26,13 @@ function readProductContent(raw: string) {
       buyThreePrice: value.bundleOffers?.prices?.[3] == null ? "" : String(value.bundleOffers.prices[3]),
     };
   } catch {}
-  return { description: raw, subtitle: "", highlights: "", benefits: "", howToUse: "", ingredients: "", storage: "", precautions: "", faq: "", bundleEnabled: false, buyOnePrice: "", buyTwoPrice: "", buyThreePrice: "" };
+  return { description: raw, subtitle: "", highlightsHtml: "", benefits: "", howToUse: "", ingredients: "", storage: "", precautions: "", faq: "", bundleEnabled: false, buyOnePrice: "", buyTwoPrice: "", buyThreePrice: "" };
 }
 function writeProductContent(draft: typeof emptyDraft) {
   const lines = (value: string) => value.split(/\r?\n/).map((item) => item.trim()).filter(Boolean);
   return JSON.stringify({
     version: 1, description: draft.description.trim(), subtitle: draft.subtitle.trim(),
-    highlights: lines(draft.highlights), benefits: lines(draft.benefits),
+    highlightsHtml: draft.highlightsHtml, benefits: lines(draft.benefits),
     howToUse: draft.howToUse.trim(), ingredients: draft.ingredients.trim(),
     storage: draft.storage.trim(), precautions: draft.precautions.trim(),
     faq: lines(draft.faq).map((line) => { const [question, ...answer] = line.split("|"); return { question: question.trim(), answer: answer.join("|").trim() }; }).filter((item) => item.question && item.answer),
@@ -46,6 +46,35 @@ const imageFor = (category: string) => category === "Honey"
     : category === "Oils" || category === "Wellness"
       ? "https://images.pexels.com/photos/7020055/pexels-photo-7020055.jpeg"
       : "https://images.pexels.com/photos/15760105/pexels-photo-15760105.jpeg";
+
+function RichTextEditor({ value, onChange }: { value: string; onChange: (value: string) => void }) {
+  const editorRef = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    if (editorRef.current && editorRef.current.innerHTML !== value) editorRef.current.innerHTML = value;
+  }, [value]);
+  const run = (command: string, argument?: string) => {
+    editorRef.current?.focus();
+    document.execCommand(command, false, argument);
+    if (editorRef.current) onChange(editorRef.current.innerHTML);
+  };
+  const tools = [
+    ["Bold", "bold", "B"], ["Italic", "italic", "I"], ["Underline", "underline", "U"],
+    ["Strikethrough", "strikeThrough", "S"], ["Heading 2", "formatBlock", "H2"],
+    ["Heading 3", "formatBlock", "H3"], ["Paragraph", "formatBlock", "P"],
+    ["Bulleted list", "insertUnorderedList", "• List"], ["Numbered list", "insertOrderedList", "1. List"],
+    ["Align left", "justifyLeft", "Left"], ["Align center", "justifyCenter", "Center"],
+    ["Align right", "justifyRight", "Right"], ["Undo", "undo", "↶"], ["Redo", "redo", "↷"],
+    ["Clear formatting", "removeFormat", "Clear"],
+  ] as const;
+  return <div className="admin-rich-editor">
+    <div className="admin-rich-toolbar" role="toolbar" aria-label="Product content formatting">
+      {tools.map(([label, command, caption]) => <button key={label} type="button" title={label} aria-label={label} onMouseDown={(event) => event.preventDefault()} onClick={() => run(command, command === "formatBlock" ? caption.toLowerCase() : undefined)}>{caption}</button>)}
+      <button type="button" title="Insert link" onMouseDown={(event) => event.preventDefault()} onClick={() => { const url = window.prompt("Enter link URL (https://…)"); if (url && /^https?:\\/\\//i.test(url)) run("createLink", url); }}>Link</button>
+    </div>
+    <div ref={editorRef} className="admin-rich-content" contentEditable suppressContentEditableWarning role="textbox" aria-label="Product content editor" aria-multiline="true" data-placeholder="Write any product information here. Select text to format it…" onInput={(event) => onChange(event.currentTarget.innerHTML)} />
+    <small className="admin-rich-help">Format your content freely. Changes are saved with the product and displayed on its product page.</small>
+  </div>;
+}
 
 function readImage(file: File) {
   return new Promise<string>((resolve, reject) => {
@@ -153,7 +182,7 @@ export default function AdminRoute() {
     <div className="admin-main">
       <div className="admin-intro"><div><span className="admin-kicker">CATALOG MANAGEMENT</span><h1>Add Product</h1><p>Create a product listing and publish it to your Punjab Pansar storefront.</p>{session?.email && <p className="admin-account">Signed in as {session.email}</p>}</div><Link className="admin-add-product-button" to="/admin">← Manage Products</Link></div>
       {notice && <div className="admin-notice" role="status">{notice}<button onClick={() => setNotice("")} aria-label="Dismiss notice"><IconX size={16}/></button></div>}
-      <style>{`.admin-layout.admin-add-only{grid-template-columns:minmax(0,1fr)}.admin-layout.admin-add-only>.admin-list-card{display:none}.admin-bundle-settings{margin:22px 0;padding:20px;border:1px solid #d9e5dc;border-radius:14px;background:#f7faf7}.admin-bundle-toggle{display:flex;gap:10px;align-items:center;font-weight:700;margin:16px 0}.admin-bundle-fields{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}@media(max-width:700px){.admin-bundle-fields{grid-template-columns:1fr}}.admin-add-product-button{display:inline-flex;align-items:center;justify-content:center;gap:8px;padding:12px 18px;border-radius:10px;background:#234f35;color:#fff;text-decoration:none;font-weight:700}`}</style><div className="admin-layout admin-add-only">
+      <style>{`.admin-layout.admin-add-only{grid-template-columns:minmax(0,1fr)}.admin-layout.admin-add-only>.admin-list-card{display:none}.admin-bundle-settings{margin:22px 0;padding:20px;border:1px solid #d9e5dc;border-radius:14px;background:#f7faf7}.admin-bundle-toggle{display:flex;gap:10px;align-items:center;font-weight:700;margin:16px 0}.admin-bundle-fields{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}@media(max-width:700px){.admin-bundle-fields{grid-template-columns:1fr}}.admin-rich-editor{margin:10px 0 22px;border:1px solid #cfd9d1;border-radius:12px;overflow:hidden;background:#fff}.admin-rich-toolbar{display:flex;flex-wrap:wrap;gap:6px;padding:10px;border-bottom:1px solid #e1e8e2;background:#f6f8f6}.admin-rich-toolbar button{min-width:36px;padding:7px 9px;border:1px solid #d5ded6;border-radius:7px;background:#fff;color:#244a32;font-weight:700;cursor:pointer}.admin-rich-toolbar button:hover{background:#e8f0e9}.admin-rich-content{min-height:220px;padding:16px;outline:none;line-height:1.65;color:#26352b}.admin-rich-content:empty:before{content:attr(data-placeholder);color:#8b978e;pointer-events:none}.admin-rich-content h2{font-size:1.45rem;font-weight:700;margin:14px 0 8px}.admin-rich-content h3{font-size:1.2rem;font-weight:700;margin:12px 0 6px}.admin-rich-content ul,.admin-rich-content ol{padding-left:26px;list-style:revert}.admin-rich-help{display:block;padding:0 16px 12px;color:#68766c}.admin-add-product-button{display:inline-flex;align-items:center;justify-content:center;gap:8px;padding:12px 18px;border-radius:10px;background:#234f35;color:#fff;text-decoration:none;font-weight:700}`}</style><div className="admin-layout admin-add-only">
         <section className="admin-form-card" id="product-form"><div className="admin-card-heading"><div><span className="admin-kicker">{editingId ? "EDIT LISTING" : "NEW LISTING"}</span><h2>{editingId ? "Update product" : "Add a product"}</h2></div>{editingId && <button className="admin-cancel" onClick={resetDraft}>Cancel</button>}</div>
           <form onSubmit={saveProduct}>
             <label className="admin-field">Product name<input required minLength={2} maxLength={120} value={draft.name} onChange={(event) => setDraft({ ...draft, name: event.target.value })} placeholder="e.g. Sidr Honey 500g"/></label>
@@ -164,7 +193,7 @@ export default function AdminRoute() {
             {(imageUpload?.data || draft.image) && <img className="admin-image-preview" src={imageUpload?.data ?? (draft.image.startsWith("/") ? imageFor(draft.category) : draft.image)} alt="Product preview"/>}
             <section className="admin-bundle-settings"><div className="admin-detail-settings-heading"><span className="admin-kicker">VOLUME DISCOUNTS</span><h3>Buy More, Save More</h3><p>Enable this section to show bundle offers on this product page. Enter the final total price for each bundle; crossed-out totals and savings are calculated automatically from the regular product price.</p></div><label className="admin-bundle-toggle"><input type="checkbox" checked={draft.bundleEnabled} onChange={(event) => setDraft({ ...draft, bundleEnabled: event.target.checked })}/> Show Buy More, Save More on product page</label>{draft.bundleEnabled && <div className="admin-bundle-fields"><label className="admin-field">Buy 1 — final total price (PKR)<input type="number" min="1" step="1" value={draft.buyOnePrice} onChange={(event) => setDraft({ ...draft, buyOnePrice: event.target.value })} placeholder={draft.price || "3000"}/><small>Regular price. Leave empty to use the product price.</small></label><label className="admin-field">Buy 2 — final total price (PKR)<input type="number" min="1" step="1" value={draft.buyTwoPrice} onChange={(event) => setDraft({ ...draft, buyTwoPrice: event.target.value })} placeholder="e.g. 5400"/><small>Original total is regular price × 2.</small></label><label className="admin-field">Buy 3 — final total price (PKR)<input type="number" min="1" step="1" value={draft.buyThreePrice} onChange={(event) => setDraft({ ...draft, buyThreePrice: event.target.value })} placeholder="e.g. 7200"/><small>Original total is regular price × 3.</small></label></div>}</section>
             <div className="admin-detail-settings"><div className="admin-detail-settings-heading"><span className="admin-kicker">PRODUCT PAGE CONTENT</span><h3>Detailed product page settings</h3><p>Fill in the information for this product. Leave a field empty if it does not apply.</p></div>
-            <label className="admin-field">Product highlights <small>(one per line)</small><textarea maxLength={3000} rows={4} value={draft.highlights} onChange={(event) => setDraft({ ...draft, highlights: event.target.value })} placeholder={"Naturally selected\nCarefully packed\nQuality checked"}/></label>
+            <RichTextEditor value={draft.highlightsHtml} onChange={(highlightsHtml) => setDraft((current) => ({ ...current, highlightsHtml }))} />
             <label className="admin-field">Frequently asked questions <small>(one per line, format: Question | Answer)</small><textarea maxLength={4000} rows={5} value={draft.faq} onChange={(event) => setDraft({ ...draft, faq: event.target.value })} placeholder={"How do I use this product? | Follow the instructions on the pack.\nHow is it delivered? | Nationwide delivery is available."}/></label>
           </div>
             <button className="admin-save" type="submit" disabled={busy}>{busy ? <><IconUpload size={17}/> Saving…</> : <><IconPlus size={17}/>{editingId ? "Save changes" : "Add product"}</>}</button>
