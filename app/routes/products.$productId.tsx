@@ -118,7 +118,7 @@ export default function ProductDetailRoute() {
               <div><span>↩️</span><b>Money-Back Guarantee</b></div>
             </section>
         <section id="description" className="detail-description"><div className="detail-section-label">PUNJAB PANSAR · PRODUCT DETAILS</div><h2>About this product</h2>{content?.description ? <p>{content.description}</p> : null}{content?.highlights.length ? <div className="detail-admin-highlights"><h3>Product Highlights</h3><ul>{content.highlights.map((item, index) => <li key={index}>{item}</li>)}</ul></div> : null}</section>
-        <section className="detail-quality"><div><span className="detail-section-label">WHAT MATTERS TO US</span><h2>Good ingredients.<br/><em>Clear information.</em></h2><p>We keep product details straightforward, with the pack size and price clearly shown before you order.</p></div><div className="quality-table"><div className="quality-table-head"><b>YOUR SHOPPING CHECKLIST</b><b>PUNJAB PANSAR</b></div><div><span>Product details shown</span><IconCheck/></div><div><span>Price displayed before checkout</span><IconCheck/></div><div><span>Cash on delivery available</span><IconCheck/></div><div><span>Delivery across Pakistan</span><IconCheck/></div></div></section>
+        
         <section className="detail-benefit-band" aria-label="Shopping benefits">
           <div><span>✦</span><b>100% carefully selected</b><small>Quality-focused product selection</small></div>
           <div><span>⌂</span><b>Cash on delivery</b><small>Pay when your parcel arrives</small></div>
