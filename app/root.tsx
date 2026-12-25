@@ -54,7 +54,7 @@ export function Layout({ children }: { children: React.ReactNode }) {
           content="black-translucent"
         />
         <meta name="apple-mobile-web-app-title" content={APP_TITLE} />
-        <link rel="icon" type="image/svg+xml" href="/favicon.svg?v=8" sizes="any" />
+        <link rel="icon" type="image/svg+xml" href="/favicon.svg?v=9" sizes="any" />
         <link rel="apple-touch-icon" href="https://raw.githubusercontent.com/punjabpansar-blip/Punjab-Pansar/main/public/logo.png" />
         <Meta />
         <Links />
