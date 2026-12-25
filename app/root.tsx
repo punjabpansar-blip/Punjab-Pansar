@@ -54,7 +54,7 @@ export function Layout({ children }: { children: React.ReactNode }) {
           content="black-translucent"
         />
         <meta name="apple-mobile-web-app-title" content={APP_TITLE} />
-        <link rel="icon" type="image/jpeg" href="/favicon.jpg?v=1" sizes="96x96" />
+        <link rel="icon" type="image/jpeg" href="/favicon.jpg?v=2" sizes="96x96" />
         <link rel="apple-touch-icon" href="/favicon.jpg?v=1" />
         <Meta />
         <Links />
