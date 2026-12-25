@@ -1,0 +1,174 @@
+import { useActionMutation, useActionQuery, useSession } from "@agent-native/core/client/hooks";
+import { IconArrowLeft, IconEdit, IconPackage, IconPlus, IconSearch, IconTrash, IconUpload, IconX } from "@tabler/icons-react";
+import { useMemo, useState } from "react";
+import type { FormEvent } from "react";
+import { Link } from "react-router";
+
+const categories = ["Herbs", "Dried Berries", "Dates", "Supplements", "Seeds", "Herbal", "Honey", "Capsules", "Oils", "Dry Fruits", "Hair Care", "Herbs & Seeds", "Herbal Tea", "Berries", "Wellness", "Brows"];
+const emptyDraft = { name: "", category: "Herbs & Seeds", price: "", originalPrice: "", image: "", badge: "", description: "", subtitle: "", highlights: "", benefits: "", howToUse: "", ingredients: "", storage: "", precautions: "", faq: "" };
+type AdminProduct = { id: string; name: string; category: string; price: number; originalPrice: number | null; image: string; badge: string | null; description: string };
+type ProductInput = Omit<AdminProduct, "id">;
+const money = (value: number) => `Rs. ${value.toLocaleString("en-PK")}`;
+function readProductContent(raw: string) {
+  try {
+    const value = JSON.parse(raw);
+    if (value && typeof value === "object" && value.version === 1) return {
+      description: String(value.description ?? ""), subtitle: String(value.subtitle ?? ""),
+      highlights: Array.isArray(value.highlights) ? value.highlights.join("\n") : "",
+      benefits: Array.isArray(value.benefits) ? value.benefits.join("\n") : "",
+      howToUse: String(value.howToUse ?? ""), ingredients: String(value.ingredients ?? ""),
+      storage: String(value.storage ?? ""), precautions: String(value.precautions ?? ""),
+      faq: Array.isArray(value.faq) ? value.faq.map((item: any) => `${item.question} | ${item.answer}`).join("\n") : "",
+    };
+  } catch {}
+  return { description: raw, subtitle: "", highlights: "", benefits: "", howToUse: "", ingredients: "", storage: "", precautions: "", faq: "" };
+}
+function writeProductContent(draft: typeof emptyDraft) {
+  const lines = (value: string) => value.split(/\r?\n/).map((item) => item.trim()).filter(Boolean);
+  return JSON.stringify({
+    version: 1, description: draft.description.trim(), subtitle: draft.subtitle.trim(),
+    highlights: lines(draft.highlights), benefits: lines(draft.benefits),
+    howToUse: draft.howToUse.trim(), ingredients: draft.ingredients.trim(),
+    storage: draft.storage.trim(), precautions: draft.precautions.trim(),
+    faq: lines(draft.faq).map((line) => { const [question, ...answer] = line.split("|"); return { question: question.trim(), answer: answer.join("|").trim() }; }).filter((item) => item.question && item.answer),
+  });
+}
+const imageFor = (category: string) => category === "Honey"
+  ? "https://images.pexels.com/photos/9228574/pexels-photo-9228574.jpeg"
+  : category === "Berries" || category === "Dry Fruits" || category === "Dates"
+    ? "https://images.pexels.com/photos/38802747/pexels-photo-38802747.jpeg"
+    : category === "Oils" || category === "Wellness"
+      ? "https://images.pexels.com/photos/7020055/pexels-photo-7020055.jpeg"
+      : "https://images.pexels.com/photos/15760105/pexels-photo-15760105.jpeg";
+
+function readImage(file: File) {
+  return new Promise<string>((resolve, reject) => {
+    const reader = new FileReader();
+    reader.onerror = () => reject(new Error("Could not read the selected image."));
+    reader.onload = () => typeof reader.result === "string" ? resolve(reader.result) : reject(new Error("Could not read the selected image."));
+    reader.readAsDataURL(file);
+  });
+}
+
+export function meta() {
+  return [{ title: "Product Admin | Punjab Pansar" }, { name: "robots", content: "noindex, nofollow" }];
+}
+
+export default function AdminRoute() {
+  const { status, session } = useSession();
+  const isAuthenticated = status === "authenticated";
+  const productsQuery = useActionQuery<AdminProduct[]>("list-admin-products", {}, { enabled: isAuthenticated });
+  const [draft, setDraft] = useState(emptyDraft);
+  const [editingId, setEditingId] = useState<string | null>(null);
+  const [imageUpload, setImageUpload] = useState<{ data: string; filename: string } | null>(null);
+  const [search, setSearch] = useState("");
+  const [notice, setNotice] = useState("");
+  const uploadImage = useActionMutation<{ url: string }, { data: string; filename: string }>("upload-product-image");
+  const createProduct = useActionMutation<AdminProduct, ProductInput>("create-product");
+  const updateProduct = useActionMutation<AdminProduct, ProductInput & { id: string }>("update-product");
+  const deleteProduct = useActionMutation<{ id: string }, { id: string }>("delete-product");
+  const products = productsQuery.data ?? [];
+  const visibleProducts = useMemo(() => products.filter((product) => `${product.name} ${product.category}`.toLowerCase().includes(search.toLowerCase())), [products, search]);
+  const busy = uploadImage.isPending || createProduct.isPending || updateProduct.isPending;
+
+  const resetDraft = () => {
+    setDraft(emptyDraft);
+    setEditingId(null);
+    setImageUpload(null);
+  };
+
+  const saveProduct = async (event: FormEvent<HTMLFormElement>) => {
+    event.preventDefault();
+    setNotice("");
+    try {
+      const image = imageUpload
+        ? (await uploadImage.mutateAsync(imageUpload)).url
+        : draft.image.trim();
+      if (!image) throw new Error("Choose a product image or enter its image URL.");
+      const product = {
+        name: draft.name.trim(),
+        category: draft.category,
+        price: Number(draft.price),
+        originalPrice: draft.originalPrice ? Number(draft.originalPrice) : null,
+        image,
+        badge: draft.badge.trim() || null,
+        description: writeProductContent(draft),
+      };
+      if (editingId) {
+        await updateProduct.mutateAsync({ id: editingId, ...product });
+        setNotice("Product updated and visible in the storefront.");
+      } else {
+        await createProduct.mutateAsync(product);
+        setNotice("Product added and visible in the storefront.");
+      }
+      resetDraft();
+      await productsQuery.refetch();
+    } catch (error) {
+      setNotice(error instanceof Error ? error.message : "Could not save the product.");
+    }
+  };
+
+  const editProduct = (product: AdminProduct) => {
+    setEditingId(product.id);
+    setImageUpload(null);
+    setDraft({
+      name: product.name,
+      category: product.category,
+      price: String(product.price),
+      originalPrice: product.originalPrice === null ? "" : String(product.originalPrice),
+      image: product.image,
+      badge: product.badge ?? "",
+      ...readProductContent(product.description),
+    });
+    setNotice("");
+    document.getElementById("product-form")?.scrollIntoView({ behavior: "smooth", block: "start" });
+  };
+
+  const removeProduct = async (id: string, name: string) => {
+    if (!window.confirm(`Remove “${name}” from the storefront?`)) return;
+    setNotice("");
+    try {
+      await deleteProduct.mutateAsync({ id });
+      await productsQuery.refetch();
+      if (editingId === id) resetDraft();
+      setNotice("Product removed from the storefront.");
+    } catch (error) {
+      setNotice(error instanceof Error ? error.message : "Could not remove the product.");
+    }
+  };
+
+  return <main className="admin-page">
+    <header className="admin-header"><Link to="/" className="admin-brand"><span className="admin-brand-mark"><IconPackage size={22}/></span><span><b>PUNJAB PANSAR</b><small>STORE ADMIN</small></span></Link><nav className="admin-nav"><Link to="/admin/dashboard">Overview</Link><Link to="/admin" aria-current="page">Products</Link><Link to="/admin/categories">Categories</Link><Link to="/admin/orders">Orders</Link><Link to="/admin/reviews">Reviews</Link><Link to="/admin/customers">Customers</Link></nav><Link to="/" className="admin-back"><IconArrowLeft size={16}/> Storefront</Link></header>
+    <div className="admin-main">
+      <div className="admin-intro"><div><span className="admin-kicker">CATALOG MANAGEMENT</span><h1>Products</h1><p>Add products to your public store, keep prices current, and update product images.</p>{session?.email && <p className="admin-account">Signed in as {session.email}</p>}</div><div className="admin-intro-actions"><span className="admin-total">{products.length} products</span><Link className="admin-add-product-button" to="/admin/add-product"><IconPlus size={17}/> Add Product</Link></div></div>
+      {notice && <div className="admin-notice" role="status">{notice}<button onClick={() => setNotice("")} aria-label="Dismiss notice"><IconX size={16}/></button></div>}
+      <style>{`.admin-layout.admin-manage-only{grid-template-columns:minmax(0,1fr)}.admin-layout.admin-manage-only>.admin-form-card{display:none}.admin-intro-actions{display:flex;align-items:center;gap:12px;flex-wrap:wrap}.admin-add-product-button{display:inline-flex;align-items:center;justify-content:center;gap:8px;padding:12px 18px;border-radius:10px;background:#234f35;color:#fff;text-decoration:none;font-weight:700}.admin-add-product-button:hover{background:#183d28}`}</style><div className="admin-layout admin-manage-only">
+        <section className="admin-form-card" id="product-form"><div className="admin-card-heading"><div><span className="admin-kicker">{editingId ? "EDIT LISTING" : "NEW LISTING"}</span><h2>{editingId ? "Update product" : "Add a product"}</h2></div>{editingId && <button className="admin-cancel" onClick={resetDraft}>Cancel</button>}</div>
+          <form onSubmit={saveProduct}>
+            <label className="admin-field">Product name<input required minLength={2} maxLength={120} value={draft.name} onChange={(event) => setDraft({ ...draft, name: event.target.value })} placeholder="e.g. Sidr Honey 500g"/></label>
+            <div className="admin-form-row"><label className="admin-field">Category<select value={draft.category} onChange={(event) => setDraft({ ...draft, category: event.target.value })}>{categories.map((item) => <option key={item}>{item}</option>)}</select></label><label className="admin-field">Badge (optional)<input maxLength={40} value={draft.badge} onChange={(event) => setDraft({ ...draft, badge: event.target.value })} placeholder="Popular, Sale…"/></label></div>
+            <div className="admin-form-row"><label className="admin-field">Price (PKR)<input required type="number" min="1" step="1" value={draft.price} onChange={(event) => setDraft({ ...draft, price: event.target.value })} placeholder="650"/></label><label className="admin-field">Original price (optional)<input type="number" min="1" step="1" value={draft.originalPrice} onChange={(event) => setDraft({ ...draft, originalPrice: event.target.value })} placeholder="850"/></label></div>
+            <label className="admin-field">Product image<input type="file" accept="image/png,image/jpeg,image/webp" onChange={async (event) => { const file = event.currentTarget.files?.[0]; if (!file) return; if (file.size > 5_000_000 || !["image/png", "image/jpeg", "image/webp"].includes(file.type)) { setImageUpload(null); setNotice("Choose a PNG, JPEG, or WebP image up to 5 MB."); return; } try { setImageUpload({ data: await readImage(file), filename: file.name }); setNotice(""); } catch (error) { setNotice(error instanceof Error ? error.message : "Could not read the selected image."); } }}/></label>
+            <label className="admin-field">Or paste an image URL<input type="url" maxLength={2048} value={draft.image} onChange={(event) => { setDraft({ ...draft, image: event.target.value }); setImageUpload(null); }} placeholder="https://…"/></label>
+            {(imageUpload?.data || draft.image) && <img className="admin-image-preview" src={imageUpload?.data ?? (draft.image.startsWith("/") ? imageFor(draft.category) : draft.image)} alt="Product preview"/>}
+            <div className="admin-detail-settings"><div className="admin-detail-settings-heading"><span className="admin-kicker">PRODUCT PAGE CONTENT</span><h3>Detailed product page settings</h3><p>Fill in the information for this product. Leave a field empty if it does not apply.</p></div>
+            <label className="admin-field">Short subtitle<input maxLength={180} value={draft.subtitle} onChange={(event) => setDraft({ ...draft, subtitle: event.target.value })} placeholder="A short line under the product name"/></label>
+            <label className="admin-field">Product overview<textarea maxLength={5000} rows={5} value={draft.description} onChange={(event) => setDraft({ ...draft, description: event.target.value })} placeholder="Detailed product description and overview"/></label>
+            <label className="admin-field">Product highlights <small>(one per line)</small><textarea maxLength={3000} rows={4} value={draft.highlights} onChange={(event) => setDraft({ ...draft, highlights: event.target.value })} placeholder={"Naturally selected\\nCarefully packed\\nQuality checked"}/></label>
+            <label className="admin-field">Benefits <small>(one per line)</small><textarea maxLength={4000} rows={5} value={draft.benefits} onChange={(event) => setDraft({ ...draft, benefits: event.target.value })} placeholder="Add product benefits. Only include claims supported by your product information."/></label>
+            <label className="admin-field">How to use<textarea maxLength={2500} rows={4} value={draft.howToUse} onChange={(event) => setDraft({ ...draft, howToUse: event.target.value })} placeholder="Usage instructions"/></label>
+            <label className="admin-field">Ingredients / composition<textarea maxLength={2500} rows={3} value={draft.ingredients} onChange={(event) => setDraft({ ...draft, ingredients: event.target.value })} placeholder="Ingredients or composition as printed on the pack"/></label>
+            <label className="admin-field">Storage instructions<textarea maxLength={1500} rows={3} value={draft.storage} onChange={(event) => setDraft({ ...draft, storage: event.target.value })} placeholder="Storage instructions"/></label>
+            <label className="admin-field">Precautions<textarea maxLength={2500} rows={3} value={draft.precautions} onChange={(event) => setDraft({ ...draft, precautions: event.target.value })} placeholder="Warnings and precautions"/></label>
+            <label className="admin-field">Frequently asked questions <small>(one per line, format: Question | Answer)</small><textarea maxLength={4000} rows={5} value={draft.faq} onChange={(event) => setDraft({ ...draft, faq: event.target.value })} placeholder={"How do I use this product? | Follow the instructions on the pack.\\nHow is it delivered? | Nationwide delivery is available."}/></label>
+          </div>
+            <button className="admin-save" type="submit" disabled={busy}>{busy ? <><IconUpload size={17}/> Saving…</> : <><IconPlus size={17}/>{editingId ? "Save changes" : "Add product"}</>}</button>
+          </form>
+        </section>
+        <section className="admin-list-card"><div className="admin-list-heading"><div><span className="admin-kicker">LIVE STOREFRONT CATALOG</span><h2>Manage products</h2></div><label className="admin-search"><IconSearch size={16}/><input value={search} onChange={(event) => setSearch(event.target.value)} placeholder="Search products" aria-label="Search products"/></label></div>
+          {status !== "authenticated" ? <div className="admin-empty">Sign in with the authorized store-admin account to manage products.</div> : productsQuery.isLoading ? <div className="admin-empty">Loading product catalog…</div> : productsQuery.isError ? <div className="admin-empty">You do not have access to this product catalog, or it could not be loaded.</div> : visibleProducts.length === 0 ? <div className="admin-empty">No matching products. Add your first product using the form.</div> : <div className="admin-product-list">{visibleProducts.map((product) => <article className="admin-product-row" key={product.id}><img src={product.image.startsWith("/") ? imageFor(product.category) : product.image} alt=""/><div className="admin-product-copy"><b>{product.name}</b><small>{product.category}{product.badge ? ` · ${product.badge}` : ""}</small><strong>{money(product.price)}{product.originalPrice && <del>{money(product.originalPrice)}</del>}</strong></div><div className="admin-row-actions"><Link to={`/admin/add-product?edit=${encodeURIComponent(product.id)}`} aria-label={`Edit ${product.name}`}><IconEdit size={16}/></Link><button onClick={() => removeProduct(product.id, product.name)} aria-label={`Delete ${product.name}`} disabled={deleteProduct.isPending}><IconTrash size={16}/></button></div></article>)}</div>}
+        </section>
+      </div>
+    </div>
+  </main>;
+}

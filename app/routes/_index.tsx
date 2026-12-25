@@ -19,12 +19,6 @@ const heroSlides = [
   { image: "https://images.pexels.com/photos/13787596/pexels-photo-13787596.jpeg?auto=compress&cs=tinysrgb&w=1800", alt: "Herbal capsules with fresh green botanicals", eyebrow: "THOUGHTFULLY PICKED FOR YOU", title: "Simple wellness,\nrooted in nature.", description: "Browse everyday wellness essentials from Punjab Pansar.", category: "Supplements",  background: "#28422d" },
   { image: "https://images.pexels.com/photos/6694193/pexels-photo-6694193.jpeg?auto=compress&cs=tinysrgb&w=1800", alt: "A close-up of loose dried herbs and floral botanicals", eyebrow: "PURE · NATURAL · TRUSTED", title: "Bring home the\nherbal tradition.", description: "Find herbs and natural ingredients for your pantry.", category: "Herbs",  background: "#39452c" },
 ];
-const categories = [
-  { name: "Herbs", label: "Herbs", image: images.herbs, note: "NATURE'S ESSENTIALS" },
-  { name: "Honey", label: "Pure Honey", image: images.honey, note: "GOLDEN GOODNESS" },
-  { name: "Dried Berries", label: "Dried Berries", image: images.berries, note: "NATURALLY DELICIOUS" },
-  { name: "Oils", label: "Natural Oils", image: images.oil, note: "EVERYDAY WELLNESS" },
-];
 const shopCategories = ["Herbs", "Dried Berries", "Dates", "Supplements", "Seeds", "Herbal", "Honey", "Capsules", "Oils", "Dry Fruits", "Hair Care", "Brows"];
 const oilsSubcategories = ["Cold Pressed Oil", "Essential Oils", "Premium Oils"];
 const navSubcategories: Partial<Record<string, string[]>> = {
@@ -32,15 +26,47 @@ const navSubcategories: Partial<Record<string, string[]>> = {
   Oils: ["All Oils", ...oilsSubcategories],
 };
 const nav = ["Home", "Herbs", "Dried Berries", "Dates", "Supplements", "Seeds", "Herbal", "Honey", "Capsules", "Oils", "Dry Fruits", "Hair Care", "Deals", "Best Selling"];
-const imageFor = (category: string) => category === "Honey" ? images.honey : category === "Berries" || category === "Dry Fruits" ? images.berries : category === "Oils" || category === "Wellness" ? images.oil : images.herbs;
+const categorySliderCategories = nav.filter((item) => item !== "Home" && item !== "Deals" && item !== "Best Selling");
+const categoryImages: Record<string, string> = {
+  "Herbs & Seeds": "https://cdn-falhf.nitrocdn.com/upigBmgbyhfhVpKiYfgsYNLJhnBxytme/assets/images/optimized/rev-6433ec5/richmondnaturalmed.com/wp-content/uploads/2014/02/Fotolia_40138917_M.jpg",
+  Berries: "https://images.pexels.com/photos/38802747/pexels-photo-38802747.jpeg",
+  "Herbal Tea": "https://images.pexels.com/photos/28513379/pexels-photo-28513379.jpeg",
+  Wellness: "https://cdn.myikas.com/images/3ce34d9f-30a7-4269-a7bf-b0488b40e5f9/251cc660-854d-425c-8902-fb77dbbda5f3/image_1080.jpg",
+  Herbs: "https://cdn-falhf.nitrocdn.com/upigBmgbyhfhVpKiYfgsYNLJhnBxytme/assets/images/optimized/rev-6433ec5/richmondnaturalmed.com/wp-content/uploads/2014/02/Fotolia_40138917_M.jpg",
+  "Dried Berries": "https://images.pexels.com/photos/38802747/pexels-photo-38802747.jpeg",
+  Dates: "https://static-01.daraz.lk/p/55f9445bdc75e1e20e8be9b89ff255f9.jpg",
+  Supplements: "https://www.corescorp.com/assets/img/naturtree-visual.png",
+  Seeds: "https://forkandfeasts.com/images/large/exploring-inexpensive-high-protein-foods-legumes-assortment.webp",
+  Herbal: "https://images.pexels.com/photos/28513379/pexels-photo-28513379.jpeg",
+  Honey: "https://ecolbee.com/wp-content/uploads/2024/11/local-honey-9061428_1280.png",
+  Capsules: "https://cdn.prod.website-files.com/65d39e810a3b747a3a583229/66107e544580eb39eaedd8c2_AdobeStock_255747623caps.png",
+  Oils: "https://herbalstems.co.uk/cdn/shop/files/BlackSeeds.jpg?v=1783100390&width=1000",
+  "Dry Fruits": "https://andhapansari.com/media/home_banners/Andha_Pansari_Dryfruits.png",
+  "Hair Care": "https://www.aarogyanutrimix.in/cdn/shop/collections/Hair_Care_Combo_New_AI.png?v=1756196398",
+  Brows: "https://www.aarogyanutrimix.in/cdn/shop/collections/Hair_Care_Combo_New_AI.png?v=1756196398",
+};
+const imageFor = (category: string) => {
+  if (categoryImages[category]) return categoryImages[category];
+  const value = category.toLowerCase();
+  if (/spice|masala/.test(value)) return "https://images.pexels.com/photos/4198019/pexels-photo-4198019.jpeg";
+  if (/powder/.test(value)) return "https://images.pexels.com/photos/4110251/pexels-photo-4110251.jpeg";
+  if (/oil/.test(value)) return images.oil;
+  if (/honey/.test(value)) return images.honey;
+  if (/tea/.test(value)) return "https://images.pexels.com/photos/28513379/pexels-photo-28513379.jpeg";
+  if (/berry|date|fruit/.test(value)) return images.berries;
+  if (/supplement|wellness|capsule/.test(value)) return "https://images.pexels.com/photos/3683074/pexels-photo-3683074.jpeg";
+  if (/seed/.test(value)) return "https://images.pexels.com/photos/4110251/pexels-photo-4110251.jpeg";
+  return images.herbs;
+};
 const matchesCategory = (product: { category: string; name: string; badge?: string | null }, selected: string) => {
   const name = product.name.toLowerCase();
+  if (product.category === selected) return true;
   switch (selected) {
     case "Herbs": return product.category === "Herbs & Seeds";
     case "Dried Berries": return product.category === "Berries";
     case "Dates": return name.includes("date");
     case "Supplements": return product.category === "Wellness" || product.category === "Supplements";
-    case "Seeds": return product.category === "Herbs & Seeds" && /seed|kalonji|malanga/.test(name);
+    case "Seeds": return product.category === "Seeds" || (product.category === "Herbs & Seeds" && /seed|kalonji|malanga/.test(name));
     case "Herbal":
     case "All Herbal": return product.category === "Herbal Tea" || product.category === "Herbs & Seeds";
     case "Herbal Tea": return product.category === "Herbal Tea";
@@ -104,9 +130,10 @@ export default function HomeRoute() {
   const products = productsQuery.data ?? [];
   const renderProductCard = (product: (typeof products)[number]) => <article className="product-card" key={product.id}><div className="product-image"><Link className="product-image-link" to={`/products/${product.id}`} aria-label={`View ${product.name}`}><img src={product.image.startsWith("/") ? imageFor(product.category) : product.image} alt={product.name}/>{product.badge && <span className="product-badge">{product.badge}</span>}</Link><button className="quick-add" onClick={() => isAuthenticated ? addItem.mutate({ productId: product.id, quantity: 1 }) : requestSignIn()} disabled={addItem.isPending}>ADD TO CART <IconPlus size={16}/></button></div><div className="product-info"><small>{product.category}</small><h3><Link to={`/products/${product.id}`}>{product.name}</Link></h3><div className="price"><b>{money(product.price)}</b>{product.originalPrice && <del>{money(product.originalPrice)}</del>}</div><button className="mobile-add" onClick={() => isAuthenticated ? addItem.mutate({ productId: product.id, quantity: 1 }) : requestSignIn()}>+ Add to cart</button></div></article>;
   const productShelves = [
-    { title: "Herbal Pantry", kicker: "ROOTED IN TRADITION", category: "Herbal", items: products.filter((product) => product.category === "Herbs & Seeds" || product.category === "Herbal Tea") },
+    { title: "Herbal Pantry", kicker: "ROOTED IN TRADITION", category: "Herbal", items: products.filter((product) => ["Herbs", "Herbs & Seeds", "Herbal", "Herbal Tea"].includes(product.category)) },
+    { title: "Seeds & Botanicals", kicker: "NATURAL SEEDS · EVERYDAY ESSENTIALS", category: "Seeds", items: products.filter((product) => product.category === "Seeds" || (product.category === "Herbs & Seeds" && /seed|kalonji|malanga/.test(product.name.toLowerCase()))) },
     { title: "Pure Honey", kicker: "GOLDEN GOODNESS", category: "Honey", items: products.filter((product) => product.category === "Honey") },
-    { title: "Dried Berries", kicker: "NATURALLY DELICIOUS", category: "Dried Berries", items: products.filter((product) => product.category === "Berries") },
+    { title: "Dried Berries", kicker: "NATURALLY DELICIOUS", category: "Dried Berries", items: products.filter((product) => product.category === "Berries" || product.category === "Dried Berries") },
     { title: "Dates & Dry Fruits", kicker: "A PANTRY FAVOURITE", category: "Dry Fruits", items: products.filter((product) => product.category === "Dry Fruits") },
     { title: "Oils & Wellness", kicker: "EVERYDAY NATURAL CARE", category: "Oils", items: products.filter((product) => product.category === "Oils" || product.category === "Wellness" || product.category === "Capsules") },
   ].filter((shelf) => shelf.items.length > 0);
@@ -120,15 +147,16 @@ export default function HomeRoute() {
     <div className="announcement"><span>WELCOME TO PUNJAB PANSAR</span><strong>Free shipping on orders over Rs. 2,000</strong><span>Natural goodness, delivered to your door</span></div>
     <header className="store-header">
       <button className="mobile-menu icon-button" onClick={() => setMenu(!menu)} aria-label="Open menu"><IconMenu2 /></button>
-      <button className="brand" onClick={() => chooseCategory("Home")} aria-label="Punjab Pansar home"><span className="brand-mark"><IconLeaf size={26} stroke={1.7}/></span><span className="brand-name"><span className="brand-top">PUNJAB</span><strong className="brand-bottom">PANSAR</strong><small>THE NATURAL STORE</small></span></button>
+      <button className="brand" onClick={() => chooseCategory("Home")} aria-label="Punjab Pansar home"><img className="brand-logo" src="https://raw.githubusercontent.com/punjabpansar-blip/Punjab-Pansar/main/public/logo.png" alt="" /><span className="brand-name"><span className="brand-top">PUNJAB</span><strong className="brand-bottom">PANSAR</strong><small>THE NATURAL STORE</small></span></button>
       <div className="search-box"><IconSearch size={20}/><input value={search} onChange={(e) => { setSearch(e.target.value); setCategory("All"); }} onKeyDown={(e) => { if (e.key === "Enter") document.getElementById("shop")?.scrollIntoView({behavior:"smooth"}); }} placeholder="Search for products..." aria-label="Search products"/><button onClick={() => document.getElementById("shop")?.scrollIntoView({ behavior: "smooth" })}>SEARCH</button></div>
       <div className="header-actions"><button className="account-button" onClick={() => isAuthenticated ? setPanel("orders") : requestSignIn()}><IconUser size={24} stroke={1.5}/><span><small>{isAuthenticated ? "WELCOME BACK" : "YOUR ACCOUNT"}</small><b>{isAuthenticated ? "My Account" : "Sign in"}</b></span></button><button className="cart-button" onClick={() => isAuthenticated ? setPanel("cart") : requestSignIn()} aria-label={`Shopping cart, ${count} items`}><span className="bag-wrap"><IconShoppingBag size={25} stroke={1.5}/><i>{count}</i></span><span><small>YOUR CART</small><b>{money(total)}</b></span></button></div>
     </header>
     <div className="mobile-search"><IconSearch size={18}/><input value={search} onChange={(e) => setSearch(e.target.value)} placeholder="Search for products..." aria-label="Search products"/></div>
     <nav className={`navigation ${menu ? "open" : ""}`}><div className="nav-inner"><div className="browse-wrap"><button className="browse" onClick={() => setCategoryOpen(!categoryOpen)} aria-expanded={categoryOpen}><IconMenu2 size={19}/> BROWSE CATEGORIES <IconChevronDown size={15}/></button>{categoryOpen && <div className="browse-dropdown">{shopCategories.map((item) => <div className="browse-category" key={item}><button onClick={() => chooseCategory(item)}>{item}<IconArrowRight size={14}/></button>{item === "Oils" && <div className="browse-subcategories">{oilsSubcategories.map((subcategory) => <button key={subcategory} onClick={() => chooseCategory(subcategory)}>{subcategory}<IconArrowRight size={13}/></button>)}</div>}</div>)}</div>}</div><div className="nav-links">{nav.map((item) => <button key={item} className={category === item || navSubcategories[item]?.includes(category) || (item === "Home" && category === "All") ? "active" : ""} onClick={() => navSubcategories[item] ? setOpenSubmenu(openSubmenu === item ? null : item) : chooseCategory(item)} aria-expanded={navSubcategories[item] ? openSubmenu === item : undefined}>{item}{navSubcategories[item] && <IconChevronDown size={12}/>}</button>)}</div><span className="nav-help">Need help? <b>We're here for you</b></span></div>{openSubmenu && <div className="nav-submenu-panel">{navSubcategories[openSubmenu]?.map((subcategory) => <button key={subcategory} onClick={() => chooseCategory(subcategory)}>{subcategory}<IconArrowRight size={14}/></button>)}</div>}</nav>
     <section className="hero hero-carousel" aria-label="Featured Punjab Pansar products" aria-roledescription="carousel" onMouseEnter={() => setCarouselPaused(true)} onMouseLeave={() => setCarouselPaused(false)} onFocus={() => setCarouselPaused(true)} onBlur={(event) => { if (!event.currentTarget.contains(event.relatedTarget as Node | null)) setCarouselPaused(false); }}><div className="hero-track" style={{ transform: `translateX(-${heroSlide * 100}%)` }}>{heroSlides.map((slide, index) => <article className="hero-slide" key={slide.title} aria-hidden={index !== heroSlide} aria-roledescription="slide" aria-label={`${index + 1} of ${heroSlides.length}: ${slide.title}`} style={{ backgroundColor: slide.background }}><img className="hero-slide-image" src={slide.image} alt={slide.alt}/>{index === heroSlide && <div className="hero-slide-copy"><div className="eyebrow"><span/> {slide.eyebrow}</div><h1>{slide.title.split("\n").map((line, lineIndex) => <span key={line}>{lineIndex > 0 && <br/>}{lineIndex === 1 ? <em>{line}</em> : line}</span>)}</h1><p>{slide.description}</p><button className="hero-cta" onClick={() => chooseCategory(slide.category)}>SHOP {slide.category.toUpperCase()} <IconArrowRight size={18}/></button></div>}</article>)}</div><button className="hero-control hero-previous" onClick={() => setHeroSlide((current) => (current + heroSlides.length - 1) % heroSlides.length)} aria-label="Previous slide"><IconChevronLeft size={21}/></button><button className="hero-control hero-next" onClick={() => setHeroSlide((current) => (current + 1) % heroSlides.length)} aria-label="Next slide"><IconChevronRight size={21}/></button><div className="hero-pagination" aria-label="Choose slide">{heroSlides.map((slide, index) => <button key={slide.title} className={index === heroSlide ? "active" : ""} onClick={() => setHeroSlide(index)} aria-label={`Show slide ${index + 1}: ${slide.title}`} aria-current={index === heroSlide ? "true" : undefined}/>)}</div><span className="hero-counter">{String(heroSlide + 1).padStart(2, "0")} <i/> {String(heroSlides.length).padStart(2, "0")}</span></section>
+    
+    <section className="section categories-section"><div className="section-top"><div><span className="section-kicker">A LITTLE CLOSER TO NATURE</span><h2>Top Categories<span>.</span></h2><p>Explore every category and find the natural essentials you need.</p></div><button className="text-link" onClick={() => chooseCategory("All")}>VIEW ALL PRODUCTS <IconArrowRight size={16}/></button></div><div className="category-marquee" aria-label="Shop all categories"><div className="category-marquee-track">{[...categorySliderCategories, ...categorySliderCategories].map((name, index) => { const productCount = products.filter((product) => matchesCategory(product, name)).length; const slug = encodeURIComponent(name.toLowerCase().replace(/&/g, "and").replace(/\s+/g, "-")); return <Link className="category-card category-card--catalog" key={`${name}-${index}`} to={`/category/${slug}`} aria-label={`Shop ${name}, ${productCount} products`}><img src={imageFor(name)} alt={`${name} natural products`} loading={index < categorySliderCategories.length ? "eager" : "lazy"} decoding="async" fetchPriority={index === 0 ? "high" : "auto"} onError={(event) => { const image = event.currentTarget; image.onerror = null; image.src = "https://images.pexels.com/photos/6694193/pexels-photo-6694193.jpeg?auto=compress&cs=tinysrgb&w=900"; }}/><span className="category-text category-catalog-text"><b>{name}</b><small>{productCount} {productCount === 1 ? "product" : "products"}</small></span></Link>; })}</div></div></section>
     <section className="benefits"><div><IconTruckDelivery/><span><b>Nationwide Delivery</b><small>Delivered across Pakistan</small></span></div><div><IconLeaf/><span><b>Nature's Best</b><small>Carefully sourced products</small></span></div><div><IconShieldCheck/><span><b>Quality You Can Trust</b><small>Goodness in every order</small></span></div><div><IconPackage/><span><b>Cash on Delivery</b><small>Shop with peace of mind</small></span></div></section>
-    <section className="section categories-section"><div className="section-top"><div><span className="section-kicker">A LITTLE CLOSER TO NATURE</span><h2>Shop by category<span>.</span></h2><p>Explore our most-loved natural essentials.</p></div><button className="text-link" onClick={() => chooseCategory("All")}>VIEW ALL PRODUCTS <IconArrowRight size={16}/></button></div><div className="category-grid">{categories.map((item, i) => <button className="category-card" key={item.name} onClick={() => chooseCategory(item.name)}><img src={item.image} alt=""/><span className="category-overlay"/><span className="category-number">0{i + 1}</span><span className="category-text"><small>{item.note}</small><b>{item.label}</b><span>SHOP NOW <IconArrowRight size={15}/></span></span></button>)}</div></section>
     <div className="collection-shelves">{productShelves.map((shelf) => <section className="section collection-shelf" key={shelf.title}><div className="section-top"><div><span className="section-kicker">{shelf.kicker}</span><h2>{shelf.title}<span>.</span></h2></div><button className="text-link" onClick={() => chooseCategory(shelf.category)}>VIEW COLLECTION <IconArrowRight size={16}/></button></div><div className="product-grid">{shelf.items.slice(0, 4).map(renderProductCard)}</div></section>)}</div>
     <section id="shop" className="section products-section"><div className="section-top product-heading"><div><span className="section-kicker">THOUGHTFULLY PICKED FOR YOU</span><h2>{category === "All" ? "Everyday goodness" : category}<span>.</span></h2><p>{search ? `Search results for “${search}”` : "A little nature goes a long way."}</p></div><div className="product-tabs">{["All", ...shopCategories, "Deals"].map(tab => <button key={tab} className={category === tab ? "selected" : ""} onClick={() => setCategory(tab)}>{tab === "All" ? "View all" : tab}</button>)}</div></div>
       {productsQuery.isError ? <div className="empty-state">We couldn't load products. Please try again.</div> : productsQuery.isLoading ? <div className="empty-state">Finding the best of nature for you...</div> : filtered.length === 0 ? <div className="empty-state">No products found. Try a different search or category.</div> : <div className="product-grid">{filtered.map(renderProductCard)}</div>}
