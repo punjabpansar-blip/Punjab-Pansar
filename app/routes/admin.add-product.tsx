@@ -69,7 +69,7 @@ function RichTextEditor({ value, onChange }: { value: string; onChange: (value: 
   return <div className="admin-rich-editor">
     <div className="admin-rich-toolbar" role="toolbar" aria-label="Product content formatting">
       {tools.map(([label, command, caption]) => <button key={label} type="button" title={label} aria-label={label} onMouseDown={(event) => event.preventDefault()} onClick={() => run(command, command === "formatBlock" ? caption.toLowerCase() : undefined)}>{caption}</button>)}
-      <button type="button" title="Insert link" onMouseDown={(event) => event.preventDefault()} onClick={() => { const url = window.prompt("Enter link URL (https://…)"); if (url && /^https?:\\/\\//i.test(url)) run("createLink", url); }}>Link</button>
+      <button type="button" title="Insert link" onMouseDown={(event) => event.preventDefault()} onClick={() => { const url = window.prompt("Enter link URL (https://…)"); if (url && /^https?:\/\//i.test(url)) run("createLink", url); }}>Link</button>
     </div>
     <div ref={editorRef} className="admin-rich-content" contentEditable suppressContentEditableWarning role="textbox" aria-label="Product content editor" aria-multiline="true" data-placeholder="Write any product information here. Select text to format it…" onInput={(event) => onChange(event.currentTarget.innerHTML)} />
     <small className="admin-rich-help">Format your content freely. Changes are saved with the product and displayed on its product page.</small>
