@@ -286,8 +286,8 @@
 .dark { --primary: 83 35% 60%; --primary-foreground: 90 25% 10%; --ring: 83 35% 60%; --accent: 88 18% 20%; --accent-foreground: 80 20% 90%; }
 .storefront { background:#fff; color:#252b24; font-family: 'Inter Variable',sans-serif; }
 .storefront button { cursor:pointer; }
-.announcement { height:34px; background:#eef1e8; display:flex; justify-content:space-between; align-items:center; padding:0 5%; font-size:9px; letter-spacing:.1em; color:#53614b; }
-.announcement strong { font-size:10px; letter-spacing:.02em; color:#33412f; }
+.announcement { height:34px; background:#e8b923; display:flex; justify-content:space-between; align-items:center; padding:0 5%; font-size:9px; letter-spacing:.1em; color:#3d3010; }
+.announcement strong { font-size:10px; letter-spacing:.02em; color:#2f250b; }
 .store-header { max-width:1440px; height:100px; margin:auto; padding:0 5%; display:flex; align-items:center; gap:6%; }
 .brand { display:flex; align-items:center; text-align:left; color:#2e482d; min-width:210px; }
 .brand-logo { display:block; flex:0 0 70px; width:70px; height:70px; max-width:100%; object-fit:contain; object-position:center; margin-right:12px; }
