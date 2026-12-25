@@ -6,12 +6,12 @@ import { useActionMutation, useActionQuery, useSession } from "@agent-native/cor
 import { IconArrowLeft, IconArrowRight, IconCheck, IconChevronDown, IconLeaf, IconMinus, IconPlus, IconShieldCheck, IconShoppingBag, IconTruckDelivery } from "@tabler/icons-react";
 
 const money = (value: number) => `Rs. ${value.toLocaleString("en-PK")}`;
-type ProductContent = { description: string; subtitle: string; highlights: string[]; highlightsHtml: string; benefits: string[]; howToUse: string; ingredients: string; storage: string; precautions: string; faq: { question: string; answer: string }[]; bundleOffers: { enabled: boolean; prices: Record<number, number | null> } };
+type ProductContent = { description: string; shortDescription: string; subtitle: string; highlights: string[]; highlightsHtml: string; benefits: string[]; howToUse: string; ingredients: string; storage: string; precautions: string; faq: { question: string; answer: string }[]; bundleOffers: { enabled: boolean; prices: Record<number, number | null> } };
 function readProductContent(raw: string): ProductContent {
   try {
     const value = JSON.parse(raw);
     if (value && typeof value === "object" && value.version === 1) return {
-      description: String(value.description ?? ""), subtitle: String(value.subtitle ?? ""),
+      description: String(value.description ?? ""), shortDescription: String(value.shortDescription ?? ""), subtitle: String(value.subtitle ?? ""),
       highlights: Array.isArray(value.highlights) ? value.highlights : [], highlightsHtml: typeof value.highlightsHtml === "string" ? value.highlightsHtml : "",
       benefits: Array.isArray(value.benefits) ? value.benefits : [],
       howToUse: String(value.howToUse ?? ""), ingredients: String(value.ingredients ?? ""),
@@ -20,7 +20,7 @@ function readProductContent(raw: string): ProductContent {
       bundleOffers: { enabled: Boolean(value.bundleOffers?.enabled), prices: { 1: value.bundleOffers?.prices?.[1] == null ? null : Number(value.bundleOffers.prices[1]), 2: value.bundleOffers?.prices?.[2] == null ? null : Number(value.bundleOffers.prices[2]), 3: value.bundleOffers?.prices?.[3] == null ? null : Number(value.bundleOffers.prices[3]) } },
     };
   } catch {}
-  return { description: raw, subtitle: "", highlights: [], highlightsHtml: "", benefits: [], howToUse: "", ingredients: "", storage: "", precautions: "", faq: [], bundleOffers: { enabled: false, prices: { 1: null, 2: null, 3: null } } };
+  return { description: raw, shortDescription: "", subtitle: "", highlights: [], highlightsHtml: "", benefits: [], howToUse: "", ingredients: "", storage: "", precautions: "", faq: [], bundleOffers: { enabled: false, prices: { 1: null, 2: null, 3: null } } };
 }
 function safeProductHtml(input: string) {
   return input
@@ -106,7 +106,7 @@ export default function ProductDetailRoute() {
       {productQuery.isLoading ? <div className="detail-loading"><div/><div><i/><i/><i/></div></div> : productQuery.isError || !product ? <div className="detail-not-found"><IconLeaf size={34}/><h1>Product not found</h1><p>This product may have been moved or is no longer available.</p><Link to="/">RETURN TO SHOP <IconArrowRight size={16}/></Link></div> : <>
         <section className="detail-main">
           <div className="detail-gallery"><div className="detail-main-image"><img src={image} alt={product.name}/>{product.badge && <span className="detail-image-badge">{product.badge}</span>}<button className="detail-zoom" aria-label="Product image">+</button></div><div className="detail-thumbnails"><button className="active" aria-label="View product image"><img src={image} alt=""/></button></div><span className="gallery-note">PRODUCT IMAGE FOR ILLUSTRATION</span></div>
-          <section className="detail-buy"><div className="detail-category">{product.category.toUpperCase()} <span>•</span> PUNJAB PANSAR</div><h1>{product.name}</h1><div className="detail-price"><strong>{money(selectedTotal / quantity)}</strong>{product.originalPrice && <del>{money(product.originalPrice)}</del>}{product.originalPrice && <span>SALE</span>}</div><p className="detail-tax">Inclusive of all taxes</p><div className="detail-stock"><span/><b>In stock</b><span className="detail-stock-note">Ready to dispatch</span></div>
+          <section className="detail-buy"><div className="detail-category">{product.category.toUpperCase()} <span>•</span> PUNJAB PANSAR</div><h1>{product.name}</h1>{content?.shortDescription && <p className="detail-short-description" style={{ margin: "10px 0 16px", color: "#526257", fontSize: "15px", lineHeight: 1.7, whiteSpace: "pre-line" }}>{content.shortDescription}</p>}<div className="detail-price"><strong>{money(selectedTotal / quantity)}</strong>{product.originalPrice && <del>{money(product.originalPrice)}</del>}{product.originalPrice && <span>SALE</span>}</div><p className="detail-tax">Inclusive of all taxes</p><div className="detail-stock"><span/><b>In stock</b><span className="detail-stock-note">Ready to dispatch</span></div>
             {bundleEnabled && <section className="detail-bundle-offers" aria-label="Buy more save more"><div className="detail-bundle-heading"><span>BUY MORE, SAVE MORE</span><small>Choose your best deal</small></div><div className="detail-bundle-grid">{[1,2,3].map((count) => { const original = bundleBaseTotal(count); const finalPrice = bundleFinalTotal(count); const discount = bundleDiscount(count); const tag = count === 2 ? "MOST POPULAR" : count === 3 ? "BEST VALUE" : ""; return <button type="button" key={count} className={`detail-bundle-card ${selectedBundle === count ? "selected" : ""}`} onClick={() => { setSelectedBundle(count); setQuantity(count); }}><span className="detail-bundle-tag">{tag || " "}</span><b>Buy {count}</b><small>{count === 1 ? "Regular price" : discount > 0 ? `Save ${discount}%` : "Bundle price"}</small><strong>{money(finalPrice / count)} <small>each</small></strong>{count > 1 && <del>{money(original)}</del>}<em>{money(finalPrice)} total</em></button>; })}</div></section>}
             <div className="detail-stock-alert"><b>⚠️ Hurry! Limited stock — order soon</b><div className="detail-stock-meter"><span/></div></div>
             {selectedTotal >= 2500 ? <div className="detail-delivery-unlocked">🎉 Congrats! You've unlocked <strong>FREE delivery</strong></div> : <div className="detail-delivery-unlocked">🎉 Add <strong>{money(2500 - selectedTotal)}</strong> more to unlock <strong>FREE delivery</strong></div>}
