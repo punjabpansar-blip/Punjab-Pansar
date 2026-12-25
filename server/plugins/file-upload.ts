@@ -8,11 +8,9 @@ export default defineNitroPlugin(() => {
   registerFileUploadProvider({
     id: "punjab-pansar-vercel-blob",
     name: "Punjab Pansar Vercel Blob",
-    // guard:allow-no-env-credentials — deployment-scoped Vercel Blob token.
-    isConfigured: () => Boolean(process.env.BLOB_READ_WRITE_TOKEN),
+    isConfigured: () => Boolean(process.env.BLOB_READ_WRITE_TOKEN), // guard:allow-no-env-credentials — deployment-scoped Vercel Blob token.
     upload: async ({ data, filename, mimeType }) => {
-      // guard:allow-no-env-credentials — deployment-scoped Vercel Blob token.
-      const token = process.env.BLOB_READ_WRITE_TOKEN;
+      const token = process.env.BLOB_READ_WRITE_TOKEN; // guard:allow-no-env-credentials — deployment-scoped Vercel Blob token.
       if (!token) {
         throw new Error("Vercel Blob storage is not configured for this deployment.");
       }
