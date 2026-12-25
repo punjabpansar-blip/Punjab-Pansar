@@ -12,9 +12,11 @@ export default defineAction({
     phone: z.string().trim().transform((v) => v.replace(/[\s\-()]/g, "")).pipe(z.string().regex(/^\+?[0-9]{10,15}$/)),
     city: z.string().trim().min(2).max(80),
     address: z.string().trim().min(10).max(500),
+    email: z.union([z.string().trim().email().max(254), z.literal("")]).default(""),
+    giftBox: z.boolean().default(false),
   }),
   requiresAuth: false,
-  run: async ({ productId, quantity, customerName, phone, city, address }) => {
+  run: async ({ productId, quantity, customerName, phone, city, address, email, giftBox }) => {
     const db = getDb();
     return db.transaction(async (tx) => {
       const [product] = await tx.select().from(schema.products).where(eq(schema.products.id, productId)).limit(1);
@@ -29,14 +31,18 @@ export default defineAction({
           total = Math.round(bundleTotal);
         }
       } catch (error) { if (error instanceof Error && error.message.includes("selected bundle")) throw error; }
+      const itemSubtotal = total;
+      const deliveryFee = itemSubtotal >= 2500 ? 0 : 200;
+      const giftBoxFee = giftBox ? 199 : 0;
+      total = itemSubtotal + deliveryFee + giftBoxFee;
       const orderId = crypto.randomUUID();
       await tx.insert(schema.orders).values({
-        id: orderId, ownerEmail: null, customerName, phone, city, address,
-        total, paymentMethod: "cod", status: "pending",
+        id: orderId, ownerEmail: null, customerName, phone, city, address, email,
+        giftBox: giftBoxFee, deliveryFee, total, paymentMethod: "cod", status: "pending",
       });
       await tx.insert(schema.orderItems).values({
         id: crypto.randomUUID(), orderId, productId: product.id,
-        name: product.name, unitPrice: total / quantity, quantity,
+        name: product.name, unitPrice: itemSubtotal / quantity, quantity,
       });
       return { orderId, total, status: "pending", paymentMethod: "cod" };
     });
