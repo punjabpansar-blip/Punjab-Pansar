@@ -27,12 +27,13 @@ function safeProductHtml(input: string) {
     .replace(/<(script|style|iframe|object|embed|form)[^>]*>[\s\S]*?<\/\1\s*>/gi, "")
     .replace(/<(script|style|iframe|object|embed|form)[^>]*\/?\s*>/gi, "")
     .replace(/\s+on[a-z]+\s*=\s*("[^"]*"|'[^']*'|[^\s>]+)/gi, "")
-    .replace(/\s+(src|srcdoc|style)\s*=\s*("[^"]*"|'[^']*'|[^\s>]+)/gi, "")
+    .replace(/\s+style\s*=\s*("([^"]*)"|'([^']*)')/gi, (_match, _whole, doubleQuoted, singleQuoted) => { const css = String(doubleQuoted ?? singleQuoted ?? ""); const safe = css.split(";").map((part) => part.trim()).filter((part) => /^(text-align|color|background-color|font-size):\s*[#(),.%\w\s-]+$/i.test(part)); return safe.length ? ' style="' + safe.join("; ") + '"' : ""; })
+    .replace(/\s+(src|srcdoc)\s*=\s*("[^"]*"|'[^']*'|[^\s>]+)/gi, "")
     .replace(/href\s*=\s*("([^"]*)"|'([^']*)'|([^\s>]+))/gi, (_match, _whole, doubleQuoted, singleQuoted, bare) => {
       const href = String(doubleQuoted ?? singleQuoted ?? bare ?? "").trim();
       return /^(https?:\\/\\/|mailto:)/i.test(href) ? 'href="' + href.replace(/"/g, "&quot;") + '" target="_blank" rel="noopener noreferrer"' : "";
     })
-    .replace(/<(?!\/?(?:p|br|strong|b|em|i|u|s|ul|ol|li|h2|h3|h4|a|blockquote)\b)[^>]*>/gi, "");
+    .replace(/<(?!\/?(?:p|br|strong|b|em|i|u|s|ul|ol|li|h2|h3|h4|a|blockquote|span|font)\b)[^>]*>/gi, "");
 }
 
 const shopCategory = (category: string) => category === "Berries" ? "Dried Berries" : category === "Herbs & Seeds" ? "Herbs" : category === "Herbal Tea" ? "Herbal" : category === "Wellness" ? "Supplements" : category;
