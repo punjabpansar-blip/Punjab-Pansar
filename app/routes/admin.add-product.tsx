@@ -6,7 +6,7 @@ import type { FormEvent } from "react";
 import { Link } from "react-router";
 
 const categories = ["Herbs", "Dried Berries", "Dates", "Supplements", "Seeds", "Herbal", "Honey", "Capsules", "Oils", "Dry Fruits", "Hair Care", "Herbs & Seeds", "Herbal Tea", "Berries", "Wellness", "Brows"];
-const emptyDraft = { name: "", category: "Herbs & Seeds", price: "", originalPrice: "", image: "", badge: "", description: "", subtitle: "", highlightsHtml: "", benefits: "", howToUse: "", ingredients: "", storage: "", precautions: "", faq: "", bundleEnabled: false, buyOnePrice: "", buyTwoPrice: "", buyThreePrice: "" };
+const emptyDraft = { name: "", shortDescription: "", category: "Herbs & Seeds", price: "", originalPrice: "", image: "", badge: "", description: "", subtitle: "", highlightsHtml: "", benefits: "", howToUse: "", ingredients: "", storage: "", precautions: "", faq: "", bundleEnabled: false, buyOnePrice: "", buyTwoPrice: "", buyThreePrice: "" };
 type AdminProduct = { id: string; name: string; category: string; price: number; originalPrice: number | null; image: string; badge: string | null; description: string };
 type ProductInput = Omit<AdminProduct, "id">;
 const money = (value: number) => `Rs. ${value.toLocaleString("en-PK")}`;
@@ -14,7 +14,7 @@ function readProductContent(raw: string) {
   try {
     const value = JSON.parse(raw);
     if (value && typeof value === "object" && value.version === 1) return {
-      description: String(value.description ?? ""), subtitle: String(value.subtitle ?? ""),
+      description: String(value.description ?? ""), shortDescription: String(value.shortDescription ?? ""), subtitle: String(value.subtitle ?? ""),
       highlightsHtml: typeof value.highlightsHtml === "string" ? value.highlightsHtml : Array.isArray(value.highlights) ? value.highlights.map((item: string) => `<p>${String(item).replace(/[&<>"]/g, (char) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", "\"": "&quot;" }[char] as string))}</p>`).join("") : "",
       benefits: Array.isArray(value.benefits) ? value.benefits.join("\n") : "",
       howToUse: String(value.howToUse ?? ""), ingredients: String(value.ingredients ?? ""),
@@ -26,12 +26,12 @@ function readProductContent(raw: string) {
       buyThreePrice: value.bundleOffers?.prices?.[3] == null ? "" : String(value.bundleOffers.prices[3]),
     };
   } catch {}
-  return { description: raw, subtitle: "", highlightsHtml: "", benefits: "", howToUse: "", ingredients: "", storage: "", precautions: "", faq: "", bundleEnabled: false, buyOnePrice: "", buyTwoPrice: "", buyThreePrice: "" };
+  return { description: raw, shortDescription: "", subtitle: "", highlightsHtml: "", benefits: "", howToUse: "", ingredients: "", storage: "", precautions: "", faq: "", bundleEnabled: false, buyOnePrice: "", buyTwoPrice: "", buyThreePrice: "" };
 }
 function writeProductContent(draft: typeof emptyDraft) {
   const lines = (value: string) => value.split(/\r?\n/).map((item) => item.trim()).filter(Boolean);
   return JSON.stringify({
-    version: 1, description: draft.description.trim(), subtitle: draft.subtitle.trim(),
+    version: 1, description: draft.description.trim(), shortDescription: draft.shortDescription.trim(), subtitle: draft.subtitle.trim(),
     highlightsHtml: draft.highlightsHtml, benefits: lines(draft.benefits),
     howToUse: draft.howToUse.trim(), ingredients: draft.ingredients.trim(),
     storage: draft.storage.trim(), precautions: draft.precautions.trim(),
@@ -222,7 +222,7 @@ export default function AdminRoute() {
       <style>{`.admin-layout.admin-add-only{grid-template-columns:minmax(0,1fr)}.admin-layout.admin-add-only>.admin-list-card{display:none}.admin-bundle-settings{margin:22px 0;padding:20px;border:1px solid #d9e5dc;border-radius:14px;background:#f7faf7}.admin-bundle-toggle{display:flex;gap:10px;align-items:center;font-weight:700;margin:16px 0}.admin-bundle-fields{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}@media(max-width:700px){.admin-bundle-fields{grid-template-columns:1fr}}.admin-rich-editor{margin:10px 0 22px;border:1px solid #cfd9d1;border-radius:12px;overflow:hidden;background:#fff}.admin-rich-toolbar{display:flex;flex-wrap:wrap;gap:6px;padding:10px;border-bottom:1px solid #e1e8e2;background:#f6f8f6}.admin-rich-toolbar button{min-width:36px;padding:7px 9px;border:1px solid #d5ded6;border-radius:7px;background:#fff;color:#244a32;font-weight:700;cursor:pointer}.admin-rich-toolbar button:hover{background:#e8f0e9}.admin-font-size-control{display:inline-flex;align-items:center;gap:5px;padding:0 5px;color:#244a32;font-size:12px;font-weight:700}.admin-font-size-control select{max-width:92px;padding:7px 5px;border:1px solid #d5ded6;border-radius:7px;background:#fff;color:#244a32}.admin-rich-content{min-height:220px;padding:16px;outline:none;line-height:1.65;color:#26352b}.admin-rich-content:empty:before{content:attr(data-placeholder);color:#8b978e;pointer-events:none}.admin-rich-content h1{font-size:1.8rem;font-weight:750;margin:16px 0 10px}.admin-rich-content h2{font-size:1.45rem;font-weight:700;margin:14px 0 8px}.admin-rich-content h3{font-size:1.2rem;font-weight:700;margin:12px 0 6px}.admin-rich-content ul,.admin-rich-content ol{padding-left:26px;list-style:revert}.admin-rich-help{display:block;padding:0 16px 12px;color:#68766c}.admin-add-product-button{display:inline-flex;align-items:center;justify-content:center;gap:8px;padding:12px 18px;border-radius:10px;background:#234f35;color:#fff;text-decoration:none;font-weight:700}`}</style><div className="admin-layout admin-add-only">
         <section className="admin-form-card" id="product-form"><div className="admin-card-heading"><div><span className="admin-kicker">{editingId ? "EDIT LISTING" : "NEW LISTING"}</span><h2>{editingId ? "Update product" : "Add a product"}</h2></div>{editingId && <button className="admin-cancel" onClick={resetDraft}>Cancel</button>}</div>
           <form onSubmit={saveProduct}>
-            <label className="admin-field">Product name<input required minLength={2} maxLength={120} value={draft.name} onChange={(event) => setDraft({ ...draft, name: event.target.value })} placeholder="e.g. Sidr Honey 500g"/></label>
+            <label className="admin-field">Product name<input required minLength={2} maxLength={120} value={draft.name} onChange={(event) => setDraft({ ...draft, name: event.target.value })} placeholder="e.g. Sidr Honey 500g"/></label>\n            <label className="admin-field">Product description <small>(short description shown as product information)</small><textarea maxLength={1000} rows={3} value={draft.shortDescription} onChange={(event) => setDraft({ ...draft, shortDescription: event.target.value })} placeholder="Write a short description of this product…"/></label>
             <div className="admin-form-row"><label className="admin-field">Category<select value={draft.category} onChange={(event) => setDraft({ ...draft, category: event.target.value })}>{categories.map((item) => <option key={item}>{item}</option>)}</select></label><label className="admin-field">Badge (optional)<input maxLength={40} value={draft.badge} onChange={(event) => setDraft({ ...draft, badge: event.target.value })} placeholder="Popular, Sale…"/></label></div>
             <div className="admin-form-row"><label className="admin-field">Price (PKR)<input required type="number" min="1" step="1" value={draft.price} onChange={(event) => setDraft({ ...draft, price: event.target.value })} placeholder="650"/></label><label className="admin-field">Original price (optional)<input type="number" min="1" step="1" value={draft.originalPrice} onChange={(event) => setDraft({ ...draft, originalPrice: event.target.value })} placeholder="850"/></label></div>
             <label className="admin-field">Product image<input type="file" accept="image/png,image/jpeg,image/webp" onChange={async (event) => { const file = event.currentTarget.files?.[0]; if (!file) return; if (file.size > 5_000_000 || !["image/png", "image/jpeg", "image/webp"].includes(file.type)) { setImageUpload(null); setNotice("Choose a PNG, JPEG, or WebP image up to 5 MB."); return; } try { setImageUpload({ data: await readImage(file), filename: file.name }); setNotice(""); } catch (error) { setNotice(error instanceof Error ? error.message : "Could not read the selected image."); } }}/></label>
