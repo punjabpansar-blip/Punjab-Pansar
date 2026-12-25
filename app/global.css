@@ -727,3 +727,30 @@ footer { background:#24392a; color:#d3ded0; padding:60px 5% 0; }.footer-grid { m
  .pp-delivery-benefits article p{font-size:12px}
 }
 @media(max-width:420px){.pp-checkout-steps{font-size:10px;gap:4px}.pp-delivery-form{padding:17px 13px}.pp-gift-box{grid-template-columns:21px minmax(0,1fr) auto;gap:7px}.pp-gift-box span b{font-size:12px}.pp-gift-box span small{font-size:11px}}
+
+
+/* Product image above the delivery benefits in the COD checkout's right column. */
+.pp-delivery-product-image{
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  width:100%;
+  min-height:280px;
+  margin:0 0 18px;
+  padding:18px;
+  box-sizing:border-box;
+  overflow:hidden;
+  border:1px solid #e5eae3;
+  border-radius:18px;
+  background:#f8faf7;
+}
+.pp-delivery-product-image img{
+  display:block;
+  width:100%;
+  height:280px;
+  object-fit:contain;
+}
+@media(max-width:760px){
+  .pp-delivery-product-image{min-height:220px;margin-bottom:12px;padding:12px;border-radius:15px;}
+  .pp-delivery-product-image img{height:220px;}
+}
