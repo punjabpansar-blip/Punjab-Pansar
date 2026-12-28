@@ -28,22 +28,21 @@ const navSubcategories: Partial<Record<string, string[]>> = {
 const nav = ["Home", "Herbs", "Dried Berries", "Dates", "Supplements", "Seeds", "Herbal", "Honey", "Capsules", "Oils", "Dry Fruits", "Hair Care", "Deals", "Best Selling"];
 const categorySliderCategories = nav.filter((item) => item !== "Home" && item !== "Deals" && item !== "Best Selling");
 const categoryImages: Record<string, string> = {
-  "Herbs & Seeds": "https://cdn-falhf.nitrocdn.com/upigBmgbyhfhVpKiYfgsYNLJhnBxytme/assets/images/optimized/rev-6433ec5/richmondnaturalmed.com/wp-content/uploads/2014/02/Fotolia_40138917_M.jpg",
   Berries: "https://images.pexels.com/photos/38802747/pexels-photo-38802747.jpeg",
   "Herbal Tea": "https://images.pexels.com/photos/28513379/pexels-photo-28513379.jpeg",
   Wellness: "https://cdn.myikas.com/images/3ce34d9f-30a7-4269-a7bf-b0488b40e5f9/251cc660-854d-425c-8902-fb77dbbda5f3/image_1080.jpg",
-  Herbs: "https://cdn-falhf.nitrocdn.com/upigBmgbyhfhVpKiYfgsYNLJhnBxytme/assets/images/optimized/rev-6433ec5/richmondnaturalmed.com/wp-content/uploads/2014/02/Fotolia_40138917_M.jpg",
+  Herbs: "https://images.pexels.com/photos/6694193/pexels-photo-6694193.jpeg",
   "Dried Berries": "https://images.pexels.com/photos/38802747/pexels-photo-38802747.jpeg",
-  Dates: "https://static-01.daraz.lk/p/55f9445bdc75e1e20e8be9b89ff255f9.jpg",
+  Dates: "https://images.pexels.com/photos/5945755/pexels-photo-5945755.jpeg",
   Supplements: "https://www.corescorp.com/assets/img/naturtree-visual.png",
   Seeds: "https://forkandfeasts.com/images/large/exploring-inexpensive-high-protein-foods-legumes-assortment.webp",
   Herbal: "https://images.pexels.com/photos/28513379/pexels-photo-28513379.jpeg",
-  Honey: "https://ecolbee.com/wp-content/uploads/2024/11/local-honey-9061428_1280.png",
+  Honey: "https://images.pexels.com/photos/7990484/pexels-photo-7990484.jpeg?auto=compress&cs=tinysrgb&w=1800",
   Capsules: "https://cdn.prod.website-files.com/65d39e810a3b747a3a583229/66107e544580eb39eaedd8c2_AdobeStock_255747623caps.png",
-  Oils: "https://herbalstems.co.uk/cdn/shop/files/BlackSeeds.jpg?v=1783100390&width=1000",
-  "Dry Fruits": "https://andhapansari.com/media/home_banners/Andha_Pansari_Dryfruits.png",
+  Oils: "https://images.pexels.com/photos/7020055/pexels-photo-7020055.jpeg",
+  "Dry Fruits": "https://images.pexels.com/photos/32282191/pexels-photo-32282191.jpeg",
   "Hair Care": "https://www.aarogyanutrimix.in/cdn/shop/collections/Hair_Care_Combo_New_AI.png?v=1756196398",
-  Brows: "https://www.aarogyanutrimix.in/cdn/shop/collections/Hair_Care_Combo_New_AI.png?v=1756196398",
+  Brows: "https://images.pexels.com/photos/3683074/pexels-photo-3683074.jpeg",
 };
 const imageFor = (category: string) => {
   if (categoryImages[category]) return categoryImages[category];
@@ -62,13 +61,13 @@ const matchesCategory = (product: { category: string; name: string; badge?: stri
   const name = product.name.toLowerCase();
   if (product.category === selected) return true;
   switch (selected) {
-    case "Herbs": return product.category === "Herbs & Seeds";
+    case "Herbs": return product.category === "Herbs & Seeds" && !/seed|kalonji|malanga/.test(name);
     case "Dried Berries": return product.category === "Berries";
     case "Dates": return name.includes("date");
     case "Supplements": return product.category === "Wellness" || product.category === "Supplements";
     case "Seeds": return product.category === "Seeds" || (product.category === "Herbs & Seeds" && /seed|kalonji|malanga/.test(name));
     case "Herbal":
-    case "All Herbal": return product.category === "Herbal Tea" || product.category === "Herbs & Seeds";
+    case "All Herbal": return product.category === "Herbal Tea" || (product.category === "Herbs & Seeds" && !/seed|kalonji|malanga/.test(name));
     case "Herbal Tea": return product.category === "Herbal Tea";
     case "Herbal Powders": return product.category === "Herbs & Seeds" && /powder/.test(name);
     case "Dried Herbs": return product.category === "Herbs & Seeds" && /leaf|leaves|dried/.test(name);
