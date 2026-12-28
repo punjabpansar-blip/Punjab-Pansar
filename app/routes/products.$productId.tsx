@@ -26,10 +26,10 @@ const shopCategory = (category: string) => category === "Berries" ? "Dried Berri
 const categoryImage: Record<string, string> = {
   Honey: "https://images.pexels.com/photos/9228574/pexels-photo-9228574.jpeg",
   Berries: "https://images.pexels.com/photos/38802747/pexels-photo-38802747.jpeg",
-  "Dry Fruits": "https://images.pexels.com/photos/38802747/pexels-photo-38802747.jpeg",
+  "Dry Fruits": "https://images.pexels.com/photos/32282191/pexels-photo-32282191.jpeg",
   Oils: "https://images.pexels.com/photos/7020055/pexels-photo-7020055.jpeg",
   Wellness: "https://images.pexels.com/photos/7020055/pexels-photo-7020055.jpeg",
-  "Herbs & Seeds": "https://images.pexels.com/photos/15760105/pexels-photo-15760105.jpeg",
+  Herbs: "https://images.pexels.com/photos/6694193/pexels-photo-6694193.jpeg",
 };
 
 export function meta() {
@@ -71,7 +71,7 @@ export default function ProductDetailRoute() {
     onError: (error) => setNotice(error.message),
   });
   const product = productQuery.data;
-  const image = product ? (product.image.startsWith("/") ? (categoryImage[product.category] ?? categoryImage["Herbs & Seeds"]) : product.image) : "";
+  const image = product ? (product.image.startsWith("/") ? (categoryImage[product.category] ?? categoryImage.Herbs) : product.image) : "";
   const related = (productsQuery.data ?? []).filter((item) => item.id !== productId).slice(0, 4);
   const content = product ? readProductContent(product.description ?? "") : null;
   const bundleEnabled = Boolean(content?.bundleOffers.enabled);
