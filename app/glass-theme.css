@@ -1109,3 +1109,10 @@ footer {
  .product-card .quick-add { height:29px; font-size:8px; }
  .admin-header { margin:8px; }
 }
+
+/* Position the natural finder inside the hero composition, like the reference mood panel. */
+.hero.hero-carousel::after { display:none !important; content:none !important; }
+.mood-finder { margin-top:-320px; margin-bottom:160px; }
+@media(max-width:900px) {
+  .mood-finder { margin-top:12px; margin-bottom:0; }
+}
