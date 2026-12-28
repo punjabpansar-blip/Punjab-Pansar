@@ -1,0 +1,260 @@
+/* Punjab Pansar — unified premium glassmorphism layer.
+   Loaded after global.css so it styles the storefront and admin UI consistently. */
+:root {
+  --pp-glass-bg: rgba(255,255,255,.58);
+  --pp-glass-bg-strong: rgba(255,255,255,.76);
+  --pp-glass-border: rgba(255,255,255,.72);
+  --pp-glass-shadow: 0 14px 38px rgba(24,57,35,.10), inset 0 1px 0 rgba(255,255,255,.78);
+  --pp-glass-blur: 18px;
+  --pp-forest: #244b34;
+  --pp-glass-green: rgba(37,83,55,.76);
+}
+html { scroll-behavior: smooth; }
+body {
+  background:
+    radial-gradient(ellipse at 8% 0%, rgba(204,224,187,.35), transparent 38%),
+    radial-gradient(ellipse at 95% 18%, rgba(174,205,164,.22), transparent 34%),
+    linear-gradient(135deg,#f5f8f1 0%,#edf3e9 48%,#f8faf6 100%);
+}
+.storefront {
+  background: transparent;
+}
+.store-header,
+.benefits,
+.section,
+.story,
+footer,
+.detail-page,
+.admin-page,
+.admin-shell,
+.admin-layout,
+.admin-content {
+  position: relative;
+}
+.store-header {
+  margin-top: 12px;
+  margin-bottom: 12px;
+  border: 1px solid var(--pp-glass-border);
+  border-radius: 22px;
+  background: rgba(255,255,255,.68);
+  -webkit-backdrop-filter: blur(var(--pp-glass-blur));
+  backdrop-filter: blur(var(--pp-glass-blur));
+  box-shadow: var(--pp-glass-shadow);
+}
+.announcement {
+  border: 1px solid rgba(255,255,255,.38);
+  background: rgba(222,185,73,.78);
+  -webkit-backdrop-filter: blur(14px);
+  backdrop-filter: blur(14px);
+}
+.navigation {
+  margin-inline: auto;
+  max-width: 1440px;
+  border: 1px solid rgba(255,255,255,.17);
+  border-radius: 16px;
+  background: rgba(28,61,41,.88);
+  -webkit-backdrop-filter: blur(20px);
+  backdrop-filter: blur(20px);
+  box-shadow: 0 12px 30px rgba(23,53,34,.18), inset 0 1px 0 rgba(255,255,255,.16);
+}
+.browse, .nav-submenu-panel button {
+  border: 1px solid rgba(255,255,255,.2);
+  border-radius: 10px;
+  background: rgba(148,177,111,.42);
+  -webkit-backdrop-filter: blur(12px);
+  backdrop-filter: blur(12px);
+}
+.hero {
+  margin-top: 18px;
+  border: 1px solid rgba(255,255,255,.66);
+  border-radius: 28px;
+  box-shadow: 0 22px 55px rgba(34,65,39,.12);
+}
+.hero-shade {
+  background: linear-gradient(90deg,rgba(245,248,239,.88) 0%,rgba(240,246,234,.72) 38%,rgba(239,242,231,.22) 72%,rgba(20,36,18,.05) 100%);
+}
+.benefits {
+  margin-top: 18px;
+  border: 1px solid var(--pp-glass-border);
+  border-radius: 20px;
+  background: var(--pp-glass-bg);
+  -webkit-backdrop-filter: blur(var(--pp-glass-blur));
+  backdrop-filter: blur(var(--pp-glass-blur));
+  box-shadow: var(--pp-glass-shadow);
+}
+.category-card, .product-image, .product-card {
+  border: 1px solid rgba(255,255,255,.72);
+  border-radius: 18px;
+  box-shadow: 0 12px 30px rgba(31,61,37,.10);
+}
+.category-card img, .product-image img { border-radius: inherit; }
+.category-overlay { background: linear-gradient(0deg,rgba(16,42,25,.78),rgba(21,48,28,.08) 82%); }
+.category-text { text-shadow: 0 2px 12px rgba(0,0,0,.34); }
+.product-card {
+  overflow: hidden;
+  padding: 10px;
+  background: rgba(255,255,255,.52);
+  -webkit-backdrop-filter: blur(16px);
+  backdrop-filter: blur(16px);
+}
+.product-image { border-radius: 13px; }
+.product-info { padding: 16px 7px 8px; }
+.product-info h3 { color: #263d2c; }
+.story {
+  margin: 30px auto;
+  border: 1px solid var(--pp-glass-border);
+  border-radius: 26px;
+  background: linear-gradient(135deg,rgba(231,241,222,.76),rgba(255,255,255,.48));
+  -webkit-backdrop-filter: blur(18px);
+  backdrop-filter: blur(18px);
+  box-shadow: var(--pp-glass-shadow);
+}
+footer {
+  border: 1px solid rgba(255,255,255,.16);
+  border-radius: 26px 26px 0 0;
+  background: rgba(28,55,37,.94);
+  -webkit-backdrop-filter: blur(22px);
+  backdrop-filter: blur(22px);
+}
+button, a, input, textarea, select, summary {
+  transition: background-color .2s ease, border-color .2s ease, box-shadow .2s ease, transform .2s ease;
+}
+.storefront button:not(.nav-links button),
+.detail-page button,
+.admin-page button,
+.admin-shell button,
+.admin-layout button,
+.admin-content button {
+  border-radius: 12px;
+}
+.hero-cta, .story button, .search-box button, .quick-add,
+.drawer-empty button, .place-order, .detail-add, .detail-buy-now,
+.detail-whatsapp, .detail-order-button, .pp-confirm-order {
+  border: 1px solid rgba(255,255,255,.28);
+  border-radius: 13px;
+  background: linear-gradient(135deg,rgba(50,103,68,.94),rgba(25,70,47,.88));
+  color: #fff;
+  box-shadow: 0 9px 22px rgba(28,74,47,.20), inset 0 1px 0 rgba(255,255,255,.24);
+  -webkit-backdrop-filter: blur(12px);
+  backdrop-filter: blur(12px);
+}
+.hero-cta:hover, .story button:hover, .search-box button:hover,
+.quick-add:hover, .detail-add:hover, .detail-order-button:hover,
+.pp-confirm-order:hover {
+  transform: translateY(-1px);
+  box-shadow: 0 13px 26px rgba(28,74,47,.25), inset 0 1px 0 rgba(255,255,255,.3);
+}
+.drawer-backdrop { background: rgba(13,35,21,.42); -webkit-backdrop-filter: blur(7px); backdrop-filter: blur(7px); }
+.drawer, .notice {
+  border: 1px solid rgba(255,255,255,.68);
+  background: rgba(250,253,248,.86);
+  -webkit-backdrop-filter: blur(24px);
+  backdrop-filter: blur(24px);
+  box-shadow: 0 24px 70px rgba(16,42,25,.2), inset 0 1px 0 rgba(255,255,255,.8);
+}
+.notice { background: rgba(34,72,47,.9); color: #fff; }
+.detail-bundle-offers, .detail-stock-alert, .detail-delivery-unlocked,
+.detail-live-total, .detail-trust-icons, .detail-payment-methods span,
+.detail-full-details-link, .detail-shipping-returns, .detail-order-callout,
+.detail-admin-highlights, .detail-customer-form, .detail-form-notice,
+.pp-delivery-form, .pp-delivery-benefits article, .pp-delivery-product-image {
+  border: 1px solid rgba(255,255,255,.82);
+  border-radius: 17px;
+  background: rgba(255,255,255,.58);
+  -webkit-backdrop-filter: blur(18px);
+  backdrop-filter: blur(18px);
+  box-shadow: 0 10px 28px rgba(31,66,39,.08), inset 0 1px 0 rgba(255,255,255,.82);
+}
+.detail-bundle-card {
+  border: 1px solid rgba(255,255,255,.9);
+  border-radius: 14px;
+  background: rgba(255,255,255,.68);
+  -webkit-backdrop-filter: blur(14px);
+  backdrop-filter: blur(14px);
+  box-shadow: 0 7px 20px rgba(33,66,39,.07), inset 0 1px 0 #fff;
+}
+.detail-bundle-card.selected {
+  border-color: rgba(49,103,66,.75);
+  background: rgba(222,239,220,.76);
+  box-shadow: 0 0 0 2px rgba(49,103,66,.12), 0 10px 24px rgba(33,66,39,.1);
+}
+.detail-purchase-promise, .detail-benefit-band {
+  border: 1px solid rgba(255,255,255,.3);
+  background: linear-gradient(120deg,rgba(26,82,54,.94),rgba(49,105,69,.84));
+  -webkit-backdrop-filter: blur(18px);
+  backdrop-filter: blur(18px);
+  box-shadow: 0 12px 28px rgba(22,65,42,.18), inset 0 1px 0 rgba(255,255,255,.22);
+}
+.detail-customer-form input, .detail-customer-form textarea, .detail-customer-form select,
+.pp-delivery-form input:not([type=checkbox]), .pp-delivery-form textarea,
+.pp-discount-entry input, .search-box {
+  border: 1px solid rgba(110,142,108,.28);
+  border-radius: 11px;
+  background: rgba(255,255,255,.72);
+  box-shadow: inset 0 1px 3px rgba(38,70,43,.04);
+  -webkit-backdrop-filter: blur(10px);
+  backdrop-filter: blur(10px);
+}
+.detail-write-review, .detail-parcel-check, .detail-whatsapp,
+.detail-payment-methods span {
+  border-radius: 12px;
+  -webkit-backdrop-filter: blur(12px);
+  backdrop-filter: blur(12px);
+}
+/* Admin: shared surfaces used by overview, product, category, order,
+   customer, review and settings screens. */
+.admin-page, .admin-shell, .admin-layout, .admin-content {
+  background: transparent;
+}
+.admin-page [class*="card"], .admin-shell [class*="card"],
+.admin-layout [class*="card"], .admin-content [class*="card"],
+.admin-page [class*="panel"], .admin-shell [class*="panel"],
+.admin-layout [class*="panel"], .admin-content [class*="panel"],
+.admin-page [class*="section"], .admin-shell [class*="section"],
+.admin-layout [class*="section"], .admin-content [class*="section"] {
+  border-color: rgba(255,255,255,.78);
+  border-radius: 18px;
+  background: rgba(255,255,255,.58);
+  -webkit-backdrop-filter: blur(18px);
+  backdrop-filter: blur(18px);
+  box-shadow: 0 12px 32px rgba(28,62,37,.08), inset 0 1px 0 rgba(255,255,255,.8);
+}
+.admin-page input, .admin-page textarea, .admin-page select,
+.admin-shell input, .admin-shell textarea, .admin-shell select,
+.admin-layout input, .admin-layout textarea, .admin-layout select,
+.admin-content input, .admin-content textarea, .admin-content select {
+  border-color: rgba(94,128,91,.28);
+  border-radius: 11px;
+  background: rgba(255,255,255,.72);
+  -webkit-backdrop-filter: blur(12px);
+  backdrop-filter: blur(12px);
+}
+.admin-page button, .admin-shell button, .admin-layout button, .admin-content button {
+  border: 1px solid rgba(255,255,255,.7);
+  border-radius: 11px;
+  -webkit-backdrop-filter: blur(12px);
+  backdrop-filter: blur(12px);
+}
+.admin-page aside, .admin-shell aside, .admin-layout aside {
+  background: rgba(31,65,43,.9);
+  -webkit-backdrop-filter: blur(22px);
+  backdrop-filter: blur(22px);
+  border-right: 1px solid rgba(255,255,255,.16);
+}
+@media (max-width: 760px) {
+  .store-header { height:auto; min-height:82px; border-radius:16px; }
+  .hero { border-radius:18px; }
+  .benefits { border-radius:15px; }
+  .category-card, .product-card { border-radius:14px; }
+  .story { border-radius:18px; }
+  footer { border-radius:18px 18px 0 0; }
+}
+@media (prefers-reduced-transparency: reduce) {
+  .store-header, .navigation, .benefits, .product-card, .story, footer,
+  .drawer, .detail-bundle-offers, .detail-bundle-card, .detail-customer-form,
+  .pp-delivery-form, .pp-delivery-benefits article {
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+    background-color: rgba(255,255,255,.96);
+  }
+}
