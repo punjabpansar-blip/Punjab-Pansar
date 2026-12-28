@@ -26,10 +26,19 @@ const shopCategory = (category: string) => category === "Berries" ? "Dried Berri
 const categoryImage: Record<string, string> = {
   Honey: "https://images.pexels.com/photos/9228574/pexels-photo-9228574.jpeg",
   Berries: "https://images.pexels.com/photos/38802747/pexels-photo-38802747.jpeg",
+  "Dried Berries": "https://images.pexels.com/photos/38802747/pexels-photo-38802747.jpeg",
+  Dates: "https://images.pexels.com/photos/5945755/pexels-photo-5945755.jpeg",
   "Dry Fruits": "https://images.pexels.com/photos/32282191/pexels-photo-32282191.jpeg",
   Oils: "https://images.pexels.com/photos/7020055/pexels-photo-7020055.jpeg",
-  Wellness: "https://images.pexels.com/photos/7020055/pexels-photo-7020055.jpeg",
+  Wellness: "https://www.corescorp.com/assets/img/naturtree-visual.png",
+  Supplements: "https://www.corescorp.com/assets/img/naturtree-visual.png",
+  Capsules: "https://cdn.prod.website-files.com/65d39e810a3b747a3a583229/66107e544580eb39eaedd8c2_AdobeStock_255747623caps.png",
+  Seeds: "https://forkandfeasts.com/images/large/exploring-inexpensive-high-protein-foods-legumes-assortment.webp",
   Herbs: "https://images.pexels.com/photos/6694193/pexels-photo-6694193.jpeg",
+  "Herbs & Seeds": "https://images.pexels.com/photos/6694193/pexels-photo-6694193.jpeg",
+  Herbal: "https://images.pexels.com/photos/28513379/pexels-photo-28513379.jpeg",
+  "Herbal Tea": "https://images.pexels.com/photos/28513379/pexels-photo-28513379.jpeg",
+  "Hair Care": "https://www.aarogyanutrimix.in/cdn/shop/collections/Hair_Care_Combo_New_AI.png?v=1756196398",
 };
 
 export function meta() {
