@@ -18,7 +18,6 @@ import { APP_NAME, APP_TITLE } from "@/lib/app-config";
 import { TAB_ID } from "@/lib/tab-id";
 
 import stylesheet from "./global.css?url";
-import glassStylesheet from "./glass-theme.css?url";
 
 configureTracking({
   getDefaultProps: (_name, properties) => ({
@@ -29,7 +28,6 @@ configureTracking({
 
 export const links: LinksFunction = () => [
   { rel: "stylesheet", href: stylesheet },
-  { rel: "stylesheet", href: glassStylesheet },
 ];
 
 const THEME_INIT_SCRIPT = getThemeInitScript();
